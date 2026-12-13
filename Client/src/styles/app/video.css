@@ -987,19 +987,21 @@ video[hidden] + .video-surface {
      is on (flip shows), more than a 360 px screen holds at full size. The row
      then spans the screen and its controls start from 36 px and grow together
      into the room there is, up to their own size, so they keep one row. */
-  .video-fs-calls:has(> .route-btn:not([hidden])) {
+  .video-fs-calls:has(> :is(.route-btn, [data-call-control="soundboard"]):not([hidden])) {
     width: calc(100% - 16px);
     justify-content: center;
     align-items: center;
   }
-  .video-fs-calls:has(> .route-btn:not([hidden])) > .video-fs-btn {
-    flex: 1 1 36px;
+  .video-fs-calls:has(> :is(.route-btn, [data-call-control="soundboard"]):not([hidden]))
+    > .video-fs-btn {
+    flex: 1 1 32px;
     max-width: 44px;
     height: auto;
     aspect-ratio: 1;
   }
-  .video-fs-calls:has(> .route-btn:not([hidden])) > .video-fs-btn--leave {
-    flex: 1.28 1 46px;
+  .video-fs-calls:has(> :is(.route-btn, [data-call-control="soundboard"]):not([hidden]))
+    > .video-fs-btn--leave {
+    flex: 1.28 1 41px;
     max-width: 56px;
     aspect-ratio: 14 / 11;
   }
