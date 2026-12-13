@@ -281,6 +281,9 @@ func (h *Hub) handleMessageApply(ctx, fctx context.Context, c *Client, env envel
 		// A frame that lost a channel switch reaches nobody, as above.
 		h.sendToVoiceChannelExcept(vs.chID, c.userID, buildVoiceSpeaking(c.userID, vs.speaking))
 	}
+	if sb := result.RelaySoundboardPlay; sb != nil && c.voice.channel() == sb.chID {
+		h.sendToVoiceChannelExcept(sb.chID, 0, buildSoundboardPlayed(sb.chID, c.userID, sb.sound))
+	}
 	if result.SetVoiceJoinToken != nil {
 		txn := h.begin(c.userID)
 		txn.setJoinToken(c, *result.SetVoiceJoinToken)

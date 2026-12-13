@@ -154,7 +154,7 @@ func TestHandlerRegistry_AllExpectedTypesRegistered(t *testing.T) {
 		"thread_delete",
 		"thread_focus",
 		"forum_post_create",
-		"thread_follow", "sidebar_pin",
+		"thread_follow", "sidebar_pin", "soundboard_play",
 	}
 
 	registered := r.RegisteredV2Types()
@@ -251,6 +251,7 @@ func TestAllV2Types_SmokeDispatch(t *testing.T) {
 		MsgTypeForumPostCreate:   ForumPostCreateCmd{userID: 1, ChannelID: 1, Name: "p"},
 		MsgTypeThreadFollow:      ThreadFollowCmd{userID: 1, ThreadID: 1, Follow: true},
 		MsgTypeSidebarPin:        SidebarPinCmd{userID: 1, ChannelID: 1, Pinned: true},
+		MsgTypeSoundboardPlay:    SoundboardPlayCmd{userID: 1, SoundID: 1},
 	}
 
 	for _, typ := range r.RegisteredV2Types() {

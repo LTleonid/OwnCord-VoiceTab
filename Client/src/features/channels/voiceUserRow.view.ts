@@ -15,6 +15,7 @@
 import { createElement } from "../../lib/dom";
 import { createIcon, type IconName } from "../../lib/icons";
 import { shellText } from "../../i18n/shell";
+import { soundboardText } from "../../i18n/soundboard";
 import type { createAvatarElement } from "../profiles/avatar";
 import { treeItemAttrs } from "./channelRow.view";
 
@@ -70,6 +71,11 @@ export type VoiceUserRowModel = {
   /** The Listen pill after the note: "on" while you listen to this member
    *  (drawn as Listening). Absent draws none. */
   readonly listen?: "off" | "on";
+  /** Active soundboard clip for live playing indicator. */
+  readonly soundboard?: {
+    readonly name: string;
+    readonly emoji: string | null;
+  };
   readonly audio: VoiceAudioModel | null;
   /** Muted for this client only. */
   readonly localMuted: boolean;
@@ -124,6 +130,27 @@ function listenPill(model: VoiceUserRowModel, tree: boolean): HTMLElement {
     createElement("span", {}, shellText(on ? "channel.listening" : "channel.listen")),
   );
   return pill;
+}
+
+/** Live playing soundboard clip badge beside the user row. */
+function appendSoundboard(row: HTMLElement, model: VoiceUserRowModel): void {
+  const clip = model.soundboard;
+  if (clip === undefined) return;
+  const label = soundboardText("playing.label", { name: clip.name });
+  const badge = createElement("span", {
+    class: "vu-status vu-soundboard",
+    title: label,
+    "aria-label": label,
+    "data-testid": `voice-soundboard-${model.userId}`,
+  });
+  if (clip.emoji !== null) {
+    badge.appendChild(
+      createElement("span", { class: "vu-soundboard-emoji", "aria-hidden": "true" }, clip.emoji),
+    );
+  } else {
+    badge.appendChild(createIcon("volume-2", 14));
+  }
+  row.appendChild(badge);
 }
 
 /** The note beside a sharer, and the Listen pill after it. */
@@ -233,6 +260,7 @@ export function drawVoiceUserRow(
   row.appendChild(nameWithActivity(model, nameClass));
 
   appendMusic(row, model, tree);
+  appendSoundboard(row, model);
   appendMediaIcons(row, model);
   appendMuteIcons(row, model);
   appendVerifyBadges(row, model);

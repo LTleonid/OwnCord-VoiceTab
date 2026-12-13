@@ -119,7 +119,7 @@ func TestBatch_NeverAllowedPathsAreRefusedPerEntry(t *testing.T) {
 	t.Parallel()
 	h, _, token := batchTestEnv(t)
 	denied := []string{
-		"/files/abc", "/files/abc/thumb", "/emoji/1/image", "/stickers/1/image", "/link-previews/images/abc",
+		"/files/abc", "/files/abc/thumb", "/emoji/1/image", "/stickers/1/image", "/soundboard/1/audio", "/link-previews/images/abc",
 		"/external/image", "/gif/search?q=a", "/gif/trending", "/ws", "/livekit/health", "/admin/api/users",
 		"/metrics", "/metrics/prometheus", "/client-update/windows/1.0.0", "/batch", "/diagnostics/connectivity",
 		"/moderation/queue/", "/moderation/members/", "/health", "/info", "/users/me/uploads", "/search?q=a",

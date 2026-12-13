@@ -60,7 +60,7 @@ func TestStoredNameLookups_PlanUsesStoredAsIndex(t *testing.T) {
 	t.Parallel()
 	database := openMigratedMemory(t)
 	names := []any{"a.png", "b.png", "c.png"}
-	args := append(append(append([]any{}, names...), names...), names...)
+	args := append(append(append(append([]any{}, names...), names...), names...), names...)
 	plan := queryPlan(t, database, db.ReferencedStoredFilesSQLForTest(len(names)), args...)
 	assertNoAttachmentScan(t, "ReferencedStoredFiles", plan)
 	if !planHas(plan, "SEARCH attachments USING COVERING INDEX idx_attachments_stored_as") {

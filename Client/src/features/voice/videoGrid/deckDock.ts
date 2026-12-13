@@ -26,6 +26,7 @@ const LABELS: Readonly<Record<string, (cs: CallState) => string>> = {
   "camera-flip": () => callDeckText("dock.flip"),
   share: (cs) => callDeckText(cs.screenshare === true ? "dock.stop" : "dock.share"),
   music: () => callDeckText("dock.music"),
+  soundboard: () => callDeckText("dock.soundboard"),
   leave: () => callDeckText("dock.leave"),
 };
 

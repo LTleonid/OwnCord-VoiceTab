@@ -43,6 +43,7 @@ var requiredIDCases = []idCase{
 	{msgType: MsgTypeThreadDelete, base: map[string]any{"thread_id": 1}, ids: []string{"thread_id"}},
 	{msgType: MsgTypeThreadFollow, base: map[string]any{"thread_id": 1, "follow": true}, ids: []string{"thread_id"}},
 	{msgType: MsgTypeForumPostCreate, base: map[string]any{"client_message_id": "c1", "channel_id": 1, "name": "n", "content": "c"}, ids: []string{"channel_id"}},
+	{msgType: MsgTypeSoundboardPlay, base: map[string]any{"sound_id": 1}, ids: []string{"sound_id"}},
 }
 
 // parseWith runs a message type's constructor on a payload.

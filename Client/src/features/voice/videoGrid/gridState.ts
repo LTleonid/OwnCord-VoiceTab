@@ -1,6 +1,7 @@
 /** The mutable state one video grid instance keeps, shared by its modules. */
 import type { Disposable } from "@lib/disposable";
 import type { IconName } from "@lib/icons";
+import type { PlayingSoundboardClip } from "@stores/soundboard.store";
 import type { StreamInfo } from "./streamInfo";
 import type { TileSize } from "./packLayout";
 import type { VideoView } from "../remoteTracks";
@@ -34,6 +35,7 @@ export interface GridState {
   callbacks: VideoGridCallbacks;
   speaking: ReadonlySet<number>;
   userAudioState: ReadonlyMap<number, { muted: boolean; deafened: boolean }>;
+  soundboardPlaying: ReadonlyMap<number, PlayingSoundboardClip>;
   streamViewers: ReadonlyMap<number, readonly string[]>;
   /** The tile in HTML full screen, or in the theatre fallback. */
   fullscreenTile: number | null;
@@ -217,5 +219,6 @@ export interface GridApi {
   stateTiles(): [HTMLDivElement, number | null][];
   applySpeaking(): void;
   applyUserAudioState(): void;
+  applySoundboardPlaying(): void;
   applyStreamViewers(): void;
 }

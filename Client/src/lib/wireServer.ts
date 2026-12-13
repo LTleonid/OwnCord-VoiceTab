@@ -132,6 +132,12 @@ export interface ReadyPayload {
      */
     readonly sidebar_pins?: boolean;
     /**
+     * The server supports the voice soundboard: `GET /api/v1/soundboard`,
+     * `soundboard_play`, `soundboard_update`, and `soundboard_played`.
+     * Absent or false means an older server, which hides the Soundboard control.
+     */
+    readonly soundboard?: boolean;
+    /**
      * The server understands `activity_update` and carries a member's game as
      * `activity` on `presence` and `presence_batch` and as `ready.activities`.
      * Absent means an older server: nothing is sent, no game shown.

@@ -43,6 +43,7 @@ export const BATCH_ALLOWED_PATTERNS: readonly string[] = [
   "^/blocks/?$",
   "^/emoji/?$",
   "^/stickers/?$",
+  "^/soundboard/?$",
   "^/gif/favorites$",
   "^/push/vapid$",
   "^/channels/[0-9]+/messages$",

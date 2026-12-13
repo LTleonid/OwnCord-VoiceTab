@@ -171,6 +171,7 @@ export function voiceStoreActionStubs() {
     setListenOnly: vi.fn(),
     setShareDenied: vi.fn(),
     setCameraDenied: vi.fn(),
+    setSpeakDenied: vi.fn(),
     setLocalGateSpeaking: vi.fn(),
     getLocalRing: vi.fn(() => null),
     onLocalRingChange: vi.fn(() => () => {}),

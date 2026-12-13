@@ -33,6 +33,9 @@ vi.mock("../../src/features/voice/livekitSession", () =>
 
 const { showUserVolumeMenu } = await import("../../src/features/channels/sidebar/volumeMenu");
 const { setMusicSharer } = await import("../../src/stores/voice.store");
+const { authStore } = await import("../../src/stores/auth.store");
+const { getUserSoundboardMute, setUserSoundboardMute } =
+  await import("../../src/lib/voice/audioVolumePrefs");
 
 function menuEl(): HTMLElement | null {
   return document.querySelector(".user-vol-menu");
@@ -423,5 +426,47 @@ describe("moderation section with only Move to", () => {
     expect(actions()).toEqual(
       expect.arrayContaining(["server-mute", "server-deafen", "move-to", "voice-disconnect"]),
     );
+  });
+});
+
+describe("Mute Soundboard checkbox", () => {
+  it("renders right below local Mute for peers, toggles independently without closing, and omits for self", () => {
+    authStore.setState((prev) => ({
+      ...prev,
+      user: {
+        id: 1,
+        username: "me",
+        display_name: "Me",
+        avatar: null,
+        role: "member",
+        role_ids: [],
+        permissions: 0,
+      },
+    }));
+    setUserSoundboardMute(7, false);
+
+    showUserVolumeMenu(7, "alice", 0, 0, new AbortController().signal);
+    const allItems = [...document.querySelectorAll(".user-vol-menu [data-action]")].map((el) =>
+      el.getAttribute("data-action"),
+    );
+    expect(allItems.slice(0, 2)).toEqual(["local-mute", "soundboard-mute"]);
+
+    const sbMute = document.querySelector<HTMLElement>('[data-action="soundboard-mute"]')!;
+    expect(sbMute.getAttribute("role")).toBe("menuitemcheckbox");
+    expect(sbMute.getAttribute("aria-checked")).toBe("false");
+    expect(sbMute.textContent).toContain("Mute Soundboard");
+
+    sbMute.click();
+    expect(getUserSoundboardMute(7)).toBe(true);
+    expect(sbMute.getAttribute("aria-checked")).toBe("true");
+    // Menu stays open and voice mute/volume are untouched.
+    expect(menuEl()).not.toBeNull();
+    expect(setUserLocalMute).not.toHaveBeenCalled();
+    expect(setUserVolume).not.toHaveBeenCalled();
+
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    showUserVolumeMenu(1, "me", 0, 0, new AbortController().signal);
+    expect(document.querySelector('[data-action="soundboard-mute"]')).toBeNull();
+    authStore.setState((prev) => ({ ...prev, user: null }));
   });
 });

@@ -217,6 +217,7 @@ func TestCommandDeadline_EveryTypeClassified(t *testing.T) {
 		"voice_camera", "voice_screenshare", "voice_e2ee_announce",
 		"voice_e2ee_offer", "voice_watch", "voice_speak", "voice_status_set", "voice_token_refresh", "call_ring", "call_decline",
 		"thread_create", "thread_update", "thread_delete", "thread_focus", "forum_post_create", "thread_follow", "sidebar_pin",
+		"soundboard_play",
 	}
 	exempt := []string{"voice_mod_mute", "voice_mod_deafen", "voice_mod_move", "voice_mod_kick", "chat_command"}
 

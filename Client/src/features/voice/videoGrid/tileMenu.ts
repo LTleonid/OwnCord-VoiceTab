@@ -27,6 +27,7 @@ import type { TileConfig } from "./VideoGrid";
 import {
   appendVoiceModeration,
   createLocalMuteItem,
+  createSoundboardMuteItem,
   type VoiceModMenuOptions,
 } from "../../channels/sidebar/volumeMenu";
 import { voiceText as t } from "../../../i18n/voice";
@@ -368,7 +369,11 @@ function buildTileMenu(menu: HTMLElement, opts: TileMenuOptions, closeMenu: () =
     },
     "volume-x",
   );
-  menu.append(...voice.rows, localMute.item, sep());
+  if (!config.isSelf) {
+    menu.append(...voice.rows, localMute.item, createSoundboardMuteItem(id).item, sep());
+  } else {
+    menu.append(...voice.rows, localMute.item, sep());
+  }
 
   appendViewRows(menu, view, closeMenu, opts.focusWords);
   if (opts.arrange !== undefined) appendArrangeRows(menu, opts.arrange, closeMenu);

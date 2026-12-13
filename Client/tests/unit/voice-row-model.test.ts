@@ -406,4 +406,31 @@ describe("voice rows through reconcileModels", () => {
     expect(row(list)).toBe(before);
     expect(before.classList.contains("speaking")).toBe(true);
   });
+
+  it("draws and clears the live soundboard playing badge on voice rows", () => {
+    const list = document.createElement("div");
+    render(
+      list,
+      inputs({
+        soundboardPlaying: new Map([[PEER, { soundId: 1, name: "Horn", emoji: "📣" }]]),
+      }),
+      [user(PEER)],
+    );
+    const badge = row(list).querySelector<HTMLElement>('[data-testid="voice-soundboard-2"]');
+    expect(badge?.textContent).toBe("📣");
+    expect(badge?.title).toBe("Playing Horn");
+
+    render(
+      list,
+      inputs({
+        soundboardPlaying: new Map([[PEER, { soundId: 2, name: "Beep", emoji: null }]]),
+      }),
+      [user(PEER)],
+    );
+    const fallback = row(list).querySelector<HTMLElement>('[data-testid="voice-soundboard-2"]');
+    expect(fallback?.querySelector("svg")?.getAttribute("data-icon")).toBe("volume-2");
+
+    render(list, inputs(), [user(PEER)]);
+    expect(row(list).querySelector('[data-testid="voice-soundboard-2"]')).toBeNull();
+  });
 });

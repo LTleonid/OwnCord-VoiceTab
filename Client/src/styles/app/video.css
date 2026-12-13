@@ -344,10 +344,10 @@ video[hidden] + .video-surface {
 }
 /* Mute/deafen badge on a camera tile (roster parity: tiles lacked the state
    the sidebar row already shows). Sits with the label, bottom-right. */
-.video-cell__audio {
+.video-cell__audio,
+.video-cell__soundboard {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  bottom: var(--space-2);
   z-index: 3;
   display: inline-flex;
   align-items: center;
@@ -358,8 +358,16 @@ video[hidden] + .video-surface {
   color: var(--on-fill);
   pointer-events: none;
 }
+.video-cell__audio {
+  right: var(--space-2);
+}
 .video-cell__audio--deafened {
   color: var(--text-danger, var(--danger-fill));
+}
+.video-cell__soundboard {
+  left: var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: 1;
 }
 .video-tile-nav {
   position: absolute;

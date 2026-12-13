@@ -34,9 +34,10 @@ func TestMediaSuffix_RewriteTable(t *testing.T) {
 		{"/api/v1/files/abc/thumb.%s", "/api/v1/files/abc/thumb"},
 		{"/api/v1/emoji/12/image.%s", "/api/v1/emoji/12/image"},
 		{"/api/v1/stickers/7/image.%s", "/api/v1/stickers/7/image"},
+		{"/api/v1/soundboard/9/audio.%s", "/api/v1/soundboard/9/audio"},
 		{"/api/v1/link-previews/images/" + strings.Repeat("ab", 32) + ".%s", "/api/v1/link-previews/images/" + strings.Repeat("ab", 32)},
 	}
-	exts := []string{"jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "mp4", "mp3", "wav"}
+	exts := []string{"jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "mp4", "mp3", "ogg", "wav", "webm"}
 	for _, s := range shapes {
 		for _, ext := range exts {
 			for _, method := range []string{http.MethodGet, http.MethodHead} {
@@ -71,6 +72,8 @@ func TestMediaSuffix_RewriteTable(t *testing.T) {
 		"/api/v1/emoji/1.png",
 		"/api/v1/emoji/1/other.png",
 		"/api/v1/stickers/1.1/image.png",
+		"/api/v1/soundboard/1.1/audio.ogg",
+		"/api/v1/soundboard/9/other.webm",
 		"/api/v1/link-previews/images/a/b.png",
 		"/api/v1/users/me.png",
 		"/other/api/v1/files/abc.png",
@@ -367,7 +370,7 @@ func TestMediaSuffixForMIME(t *testing.T) {
 	cases := map[string]string{
 		"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp",
 		"image/avif": "avif", "image/bmp": "bmp", "image/heic": "webp", "image/tiff": "webp",
-		"audio/wav": "wav", "audio/x-wav": "wav", "audio/mpeg": "mp3", "audio/ogg": "mp3",
+		"audio/wav": "wav", "audio/x-wav": "wav", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/webm": "webm",
 		"video/mp4": "mp4", "video/webm": "mp4",
 		"text/plain": "", "application/pdf": "", "": "",
 	}

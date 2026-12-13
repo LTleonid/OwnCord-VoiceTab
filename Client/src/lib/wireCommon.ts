@@ -385,3 +385,16 @@ export interface MessageStickerInfo {
   readonly name: string;
   readonly url: string | null;
 }
+
+/**
+ * One soundboard clip from GET/POST/PATCH /api/v1/soundboard, `soundboard_update`,
+ * and `soundboard_played`. `url` is server-relative and behind the session token.
+ */
+export interface SoundboardSoundResponse {
+  readonly id: number;
+  readonly name: string;
+  readonly emoji: string | null;
+  readonly volume: number;
+  readonly duration_ms: number;
+  readonly url: string;
+}

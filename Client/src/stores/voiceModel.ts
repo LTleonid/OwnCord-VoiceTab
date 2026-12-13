@@ -137,6 +137,9 @@ export interface VoiceState {
   /** The SFU grant leaves out the camera (no Use Video permission here, or the AFK channel).
    *  Absent reads as allowed. Written from the voice session. */
   readonly cameraDenied?: boolean;
+  /** The SFU grant leaves out the microphone (no Speak Voice permission here).
+   *  Absent reads as allowed. Written from the voice session. */
+  readonly speakDenied?: boolean;
   /** Epoch ms when the local user joined the current voice channel (for elapsed timer). */
   readonly joinedAt: number | null;
   /** The channel a switch out of a live call asked for, while the server has
@@ -209,6 +212,14 @@ export interface VoiceState {
 
 /** A fresh state with its own empty collections, for the store's first state
  *  and for every reset. */
+export function withDeniedFlag(
+  prev: VoiceState,
+  key: "shareDenied" | "cameraDenied" | "speakDenied",
+  denied: boolean,
+): VoiceState {
+  return (prev[key] === true) === denied ? prev : { ...prev, [key]: denied };
+}
+
 export function createVoiceState(): VoiceState {
   return {
     currentChannelId: null,

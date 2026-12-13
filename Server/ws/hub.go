@@ -93,6 +93,7 @@ type Hub struct {
 	activity    activityState              // channel_activity coalescer (channel_activity.go)
 	roleRefresh roleRefreshState           // role-change fan-out worker (role_refresh.go)
 	sidebarPins *service.SidebarPinService // nil when the Store does not serve pins; set once while wiring handlers
+	soundboard  *service.SoundboardService // nil when the Store does not serve soundboard; set once at construction
 	threadHub   threadHub                  // thread service and thread_changed coalescer (thread_coalescer.go); timers guarded by mu
 }
 

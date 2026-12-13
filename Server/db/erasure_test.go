@@ -81,6 +81,7 @@ func seedEraseSubject(t *testing.T, database *db.DB) eraseSubject {
 	exec(`INSERT INTO invite_redemptions (invite_id, user_id) SELECT id, ? FROM invites WHERE code = 'other-invite'`, uid)
 	exec(`INSERT INTO emoji (shortcode, filename, uploaded_by) VALUES ('wave', 'emoji-wave', ?)`, uid)
 	exec(`INSERT INTO stickers (name, filename, mime_type, uploaded_by) VALUES ('Wave', 'sticker-wave', 'image/png', ?)`, uid)
+	exec(`INSERT INTO soundboard_sounds (name, filename, mime_type, uploaded_by) VALUES ('Horn', 'sound-horn', 'audio/mpeg', ?)`, uid)
 	exec(`INSERT INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)`, uid, other)
 	exec(`INSERT INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)`, other, uid)
 	exec(`INSERT INTO channel_user_overrides (channel_id, user_id, allow, deny) VALUES (?, ?, 1, 0)`, chID, uid)
@@ -333,6 +334,9 @@ func eraseEveryInventoryClassIsZero(t *testing.T) {
 	}
 	if n := count(`SELECT COUNT(*) FROM stickers WHERE name = 'Wave' AND uploaded_by = ?`, sub.other); n != 1 {
 		t.Errorf("sticker not reassigned to the remaining admin")
+	}
+	if n := count(`SELECT COUNT(*) FROM soundboard_sounds WHERE name = 'Horn' AND uploaded_by = ?`, sub.other); n != 1 {
+		t.Errorf("soundboard clip not reassigned to the remaining admin")
 	}
 	if n := count(`SELECT COUNT(*) FROM recovery_assists WHERE user_id = ? AND issued_by = 0`, sub.other); n != 1 {
 		t.Errorf("assisted credential issued by the subject: want kept with issued_by = 0")
@@ -798,6 +802,9 @@ func TestEraseAccount_SoleAccountAssetsAreDeleted(t *testing.T) {
 	if _, err := database.ExecContext(ctx, `INSERT INTO stickers (name, filename, mime_type, uploaded_by) VALUES ('Solo', 'sticker-solo', 'image/png', ?)`, uid); err != nil {
 		t.Fatalf("seed sticker: %v", err)
 	}
+	if _, err := database.ExecContext(ctx, `INSERT INTO soundboard_sounds (name, filename, mime_type, uploaded_by) VALUES ('SoloClip', 'sound-solo', 'audio/mpeg', ?)`, uid); err != nil {
+		t.Fatalf("seed soundboard: %v", err)
+	}
 	job, err := database.EraseAccount(ctx, uid, "")
 	mustDo(t, "EraseAccount", err)
 	var left int
@@ -807,8 +814,11 @@ func TestEraseAccount_SoleAccountAssetsAreDeleted(t *testing.T) {
 	if err := database.QueryRowContext(ctx, `SELECT COUNT(*) FROM stickers`).Scan(&left); err != nil || left != 0 {
 		t.Errorf("stickers left = %d (%v), want 0", left, err)
 	}
-	if len(job.Files) != 2 || job.Files[0] != "emoji-solo" || job.Files[1] != "sticker-solo" {
-		t.Errorf("job files = %v, want the emoji and sticker files", job.Files)
+	if err := database.QueryRowContext(ctx, `SELECT COUNT(*) FROM soundboard_sounds`).Scan(&left); err != nil || left != 0 {
+		t.Errorf("soundboard clips left = %d (%v), want 0", left, err)
+	}
+	if len(job.Files) != 3 || job.Files[0] != "emoji-solo" || job.Files[1] != "sound-solo" || job.Files[2] != "sticker-solo" {
+		t.Errorf("job files = %v, want the emoji, sticker and soundboard files", job.Files)
 	}
 }
 
@@ -856,16 +866,19 @@ func TestReferencedStoredFiles(t *testing.T) {
 	if _, err := database.ExecContext(ctx, `INSERT INTO stickers (name, filename, mime_type, uploaded_by) VALUES ('Ref', 'stored-sticker', 'image/png', ?)`, uid); err != nil {
 		t.Fatalf("seed sticker: %v", err)
 	}
-	names := make([]string, 0, 454)
-	names = append(names, "stored-att", "stored-emoji", "stored-sticker", "stranded")
+	if _, err := database.ExecContext(ctx, `INSERT INTO soundboard_sounds (name, filename, mime_type, uploaded_by) VALUES ('RefSound', 'stored-sound', 'audio/mpeg', ?)`, uid); err != nil {
+		t.Fatalf("seed soundboard: %v", err)
+	}
+	names := make([]string, 0, 455)
+	names = append(names, "stored-att", "stored-emoji", "stored-sticker", "stored-sound", "stranded")
 	// Past one chunk, so the batching runs more than once.
 	for i := range 450 {
 		names = append(names, fmt.Sprintf("unknown-%d", i))
 	}
 	got, err := database.ReferencedStoredFiles(ctx, names)
 	mustDo(t, "ReferencedStoredFiles", err)
-	if len(got) != 3 || !got["stored-att"] || !got["stored-emoji"] || !got["stored-sticker"] {
-		t.Errorf("referenced = %v, want the three named by rows", got)
+	if len(got) != 4 || !got["stored-att"] || !got["stored-emoji"] || !got["stored-sticker"] || !got["stored-sound"] {
+		t.Errorf("referenced = %v, want the four named by rows", got)
 	}
 	if empty, err := database.ReferencedStoredFiles(ctx, nil); err != nil || len(empty) != 0 {
 		t.Errorf("ReferencedStoredFiles(nil) = %v, %v", empty, err)

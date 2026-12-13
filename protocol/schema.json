@@ -110,7 +110,8 @@
       "go": "MsgTypeChatCommand",
       "ts": "CHAT_COMMAND",
       "note": "plugin slash-command dispatch (Phase C)"
-    }
+    },
+    { "wire": "soundboard_play", "go": "MsgTypeSoundboardPlay", "ts": "SOUNDBOARD_PLAY" }
   ],
   "server_to_client": [
     { "wire": "auth_ok", "go": "MsgTypeAuthOK", "ts": "AUTH_OK" },
@@ -219,6 +220,8 @@
     { "wire": "roles_update", "go": "MsgTypeRolesUpdate", "ts": "ROLES_UPDATE" },
     { "wire": "emoji_update", "go": "MsgTypeEmojiUpdate", "ts": "EMOJI_UPDATE" },
     { "wire": "sticker_update", "go": "MsgTypeStickerUpdate", "ts": "STICKER_UPDATE" },
+    { "wire": "soundboard_update", "go": "MsgTypeSoundboardUpdate", "ts": "SOUNDBOARD_UPDATE" },
+    { "wire": "soundboard_played", "go": "MsgTypeSoundboardPlayed", "ts": "SOUNDBOARD_PLAYED" },
     {
       "wire": "upload_policy",
       "go": "MsgTypeUploadPolicy",
@@ -652,6 +655,12 @@
         "go": "ErrCodeStickerNotFound",
         "ts": "STICKER_NOT_FOUND",
         "note": "Refines NOT_FOUND: a chat_send named a sticker that does not exist, or was deleted. Nothing was stored, and the client refreshes its picker from sticker_update."
+      },
+      {
+        "wire": "SOUNDBOARD_NOT_FOUND",
+        "go": "ErrCodeSoundboardNotFound",
+        "ts": "SOUNDBOARD_NOT_FOUND",
+        "note": "Refines NOT_FOUND: a soundboard_play named a clip that does not exist or was deleted."
       },
       {
         "wire": "ALREADY_DELETED",

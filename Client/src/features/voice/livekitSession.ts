@@ -115,6 +115,7 @@ export const setMusicVolume = session.setMusicVolume.bind(session);
 export const getMusicVolume = session.getMusicVolume.bind(session);
 export const setMusicMuted = session.setMusicMuted.bind(session);
 export const getMusicMuted = session.getMusicMuted.bind(session);
+export const sendSoundboardPlay = session.sendSoundboardPlay.bind(session);
 
 /** True while a join is in flight ("connecting"/"reconnecting") OR a room is
  *  live ("connected") — i.e. there is something for leaveVoice() to tear

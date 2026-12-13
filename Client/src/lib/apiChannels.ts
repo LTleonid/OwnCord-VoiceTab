@@ -21,6 +21,7 @@ import type {
   UploadResponse,
   InviteResponse,
   EmojiResponse,
+  SoundboardSoundResponse,
   StickerResponse,
   ChannelResponse,
 } from "./types";
@@ -462,6 +463,11 @@ export function createChannelsApi(t: ApiTransport) {
     /** The server's whole custom-sticker set. */
     listStickers(signal?: AbortSignal): Promise<StickerResponse[]> {
       return t.request("StickerResponseList", "GET", "/stickers", undefined, signal);
+    },
+
+    /** The server's whole soundboard clip set. */
+    listSoundboard(signal?: AbortSignal): Promise<SoundboardSoundResponse[]> {
+      return t.request("SoundboardList", "GET", "/soundboard", undefined, signal);
     },
   };
 }

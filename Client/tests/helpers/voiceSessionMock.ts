@@ -66,6 +66,7 @@ export function defaults() {
     setOnError: vi.fn(),
     setOnRemoteVideo: vi.fn(),
     setOnRemoteVideoRemoved: vi.fn(),
+    sendSoundboardPlay: vi.fn(() => true),
     setMusicMuted: vi.fn(),
     setMusicVolume: vi.fn(),
     setOutputVolume: vi.fn(),

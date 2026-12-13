@@ -16,14 +16,15 @@ import { dmStore, dmDisplayName } from "@stores/dm.store";
 import { uiStore } from "@stores/ui.store";
 import type { ConnectionStats } from "@lib/voice/connectionStats";
 import { enhancedNoiseSuppressionEnabled } from "@lib/voice/audioPipeline";
-import { reapplyEnhancedNoiseSuppression } from "./livekitSession";
 import { writeLiveStats } from "@lib/voice/liveStats";
-import { loadPref, onPrefChange, savePref } from "@lib/prefs/preferences";
+import { loadPref, onPrefChange } from "@lib/prefs/preferences";
+import { createNoiseButton } from "./widget/noiseButton";
 import { voiceText as t } from "../../i18n/voice";
 import { callStatusText, isConnecting, isPhoneCallHold } from "./voiceStatusText";
 import { cameraBlockReason, shareBlockReason } from "./shareGate";
 import { canPublishScreen } from "@lib/hostOs";
 import { createMusicButton, syncMusicButton, watchMusicSupport } from "./musicControl";
+import { createVoiceWidgetSoundboard, type VoiceWidgetSoundboard } from "./soundboardControl";
 import { createSecuredBadge, type SecuredBadge } from "./securedBadge";
 import { createStreamCardHost, type StreamCardHost } from "./widget/streamCardHost";
 import { createDeckPopover, type DeckPopover } from "./widget/deckPopover";
@@ -64,6 +65,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
   let shareBtn: HTMLButtonElement | null = null;
   /** Share music; stays visible (disabled with its reason) where unsupported. */
   let musicBtn: HTMLButtonElement | null = null;
+  let soundboardHost: VoiceWidgetSoundboard | null = null;
   let disconnectBtn: HTMLButtonElement | null = null;
   /** Quick toggle for the Enhanced Noise Suppression pref Settings also sets. */
   let nsBtn: HTMLButtonElement | null = null;
@@ -274,6 +276,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
       setCallRow(false);
       stopElapsedTimer();
       statsPopover?.close();
+      soundboardHost?.close();
       return;
     }
 
@@ -287,6 +290,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
     renderModStatus(voice.localServerMuted === true, voice.localServerDeafened === true);
     renderMediaButtons(voice.localCamera, voice.localScreenshare);
     if (musicBtn !== null) syncMusicButton(musicBtn, voice);
+    soundboardHost?.sync(voice, uiStore.getState().connectionStatus);
     listenOnly?.sync(voice.listenOnly);
     listeningBar?.sync(voice);
   }
@@ -329,27 +333,6 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
     return link;
   }
 
-  function createNoiseButton(): HTMLButtonElement {
-    const nsLabel = t("widget.control.noiseSuppression");
-    const btn = createElement("button", {
-      type: "button",
-      class: "vw-ns",
-      "aria-label": nsLabel,
-      title: nsLabel,
-      "data-testid": "vw-ns",
-    });
-    btn.appendChild(createIcon("audio-lines", 14));
-    btn.addEventListener(
-      "click",
-      () => {
-        savePref("enhancedNoiseSuppression", !loadPref("enhancedNoiseSuppression", false));
-        void reapplyEnhancedNoiseSuppression();
-      },
-      { signal: disposable.signal },
-    );
-    return btn;
-  }
-
   /** Header, two lines: lifecycle status + elapsed timer, then the channel
    *  name + a small Secured chip + the signal/ping button. */
   function buildHeader(): HTMLDivElement {
@@ -368,7 +351,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
 
     const headerMain = createElement("div", { class: "vw-header-main" });
     appendChildren(headerMain, statusLabel, timerEl);
-    nsBtn = createNoiseButton();
+    nsBtn = createNoiseButton(disposable.signal);
     // savePref announces every change, so a toggle in Settings shows here too.
     onPrefChange(["noiseSuppression", "enhancedNoiseSuppression"], renderNs, disposable.signal);
     renderNs();
@@ -390,6 +373,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
       "vw-share-btn",
     );
     musicBtn = createMusicButton(disposable.signal);
+    soundboardHost = createVoiceWidgetSoundboard({ signal: disposable.signal, base: statusBarTop });
     disconnectBtn = createControlButton(
       t("widget.control.disconnect"),
       "phone",
@@ -398,9 +382,9 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
     );
     // A phone can watch a share but not start one.
     if (!canPublishScreen()) {
-      appendChildren(controls, cameraBtn, musicBtn, disconnectBtn);
+      appendChildren(controls, cameraBtn, musicBtn, soundboardHost.button, disconnectBtn);
     } else {
-      appendChildren(controls, cameraBtn, shareBtn, musicBtn, disconnectBtn);
+      appendChildren(controls, cameraBtn, shareBtn, musicBtn, soundboardHost.button, disconnectBtn);
     }
     return controls;
   }
@@ -449,6 +433,7 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
       listeningBar.el,
       header,
       statsPane.el,
+      ...(soundboardHost === null ? [] : [soundboardHost.panel]),
       modStatusEl,
       listenOnly.grantBtn,
       listenOnly.noticeEl,
@@ -482,6 +467,8 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
     nsBtn = null;
     shareBtn = null;
     musicBtn = null;
+    soundboardHost?.close();
+    soundboardHost = null;
     disconnectBtn = null;
     modStatusEl = null;
     listenOnly?.dispose();

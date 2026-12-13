@@ -1,7 +1,7 @@
 // Per-user and output volume prefs for remote voice, plus the pure
 // volume helpers the audio elements use. Split from audioElements.ts.
 
-import { loadPref, STORAGE_PREFIX } from "@lib/prefs/preferences";
+import { loadPref, savePref, STORAGE_PREFIX } from "@lib/prefs/preferences";
 import { migrateLegacyValue } from "@lib/net/legacyKeyMigration";
 import { USER_LOCAL_MUTE_CHANGED, USER_VOLUME_CHANGED } from "@lib/constants";
 
@@ -47,6 +47,71 @@ export function userMusicMuteKey(userId: number): string {
   const key = `userMusicMute_${userId}`;
   // i18n-exempt: localStorage key, not display text
   return currentHost === null ? key : `${key}:${currentHost}`;
+}
+
+// i18n-exempt: localStorage preference key and event names, not display text
+const SOUNDBOARD_VOLUME_PREF = "soundboardVolume";
+const SOUNDBOARD_MUTE_EVENT = "owncord:user-soundboard-mute-changed";
+const SOUNDBOARD_VOLUME_EVENT = "owncord:soundboard-volume-changed";
+
+/** The remembered per-user Mute Soundboard toggle, scoped to the active server. */
+export function userSoundboardMuteKey(userId: number): string {
+  const key = `userSoundboardMute_${userId}`;
+  // i18n-exempt: localStorage key, not display text
+  return currentHost === null ? key : `${key}:${currentHost}`;
+}
+
+/** Whether a member's soundboard clips are muted locally on this server. */
+export function getUserSoundboardMute(userId: number): boolean {
+  return loadPref<boolean>(userSoundboardMuteKey(userId), false) === true;
+}
+
+/** Mute or unmute a member's soundboard clips locally without affecting mic audio. */
+export function setUserSoundboardMute(userId: number, muted: boolean): void {
+  savePref(userSoundboardMuteKey(userId), muted);
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(SOUNDBOARD_MUTE_EVENT, { detail: { userId, muted } }));
+}
+
+/** Master client playback volume for soundboard clips (0..100, default 100). */
+export function getSoundboardVolume(): number {
+  const raw = loadPref<number>(SOUNDBOARD_VOLUME_PREF, 100);
+  if (!Number.isFinite(raw)) return 100;
+  return Math.max(0, Math.min(100, raw));
+}
+
+/** Persist master soundboard playback volume (0..100) and notify listeners. */
+export function setSoundboardVolume(percent: number): void {
+  const clamped = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : 100;
+  savePref(SOUNDBOARD_VOLUME_PREF, clamped);
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(SOUNDBOARD_VOLUME_EVENT, { detail: { percent: clamped } }));
+}
+
+/** Subscribe to per-user Soundboard mute changes with an AbortSignal owner. */
+export function onUserSoundboardMuteChange(
+  listener: (userId: number, muted: boolean) => void,
+  signal: AbortSignal,
+): () => void {
+  const handler = (e: Event): void => {
+    const detail = (e as CustomEvent<{ userId: number; muted: boolean }>).detail;
+    listener(detail.userId, detail.muted);
+  };
+  window.addEventListener(SOUNDBOARD_MUTE_EVENT, handler, { signal });
+  return () => window.removeEventListener(SOUNDBOARD_MUTE_EVENT, handler);
+}
+
+/** Subscribe to master soundboard volume changes with an AbortSignal owner. */
+export function onSoundboardVolumeChange(
+  listener: (percent: number) => void,
+  signal: AbortSignal,
+): () => void {
+  const handler = (e: Event): void => {
+    const detail = (e as CustomEvent<{ percent: number }>).detail;
+    listener(detail.percent);
+  };
+  window.addEventListener(SOUNDBOARD_VOLUME_EVENT, handler, { signal });
+  return () => window.removeEventListener(SOUNDBOARD_VOLUME_EVENT, handler);
 }
 
 /** Setting that keeps a stream muted the next time its sharer shares. */

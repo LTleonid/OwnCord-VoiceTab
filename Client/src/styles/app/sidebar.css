@@ -523,6 +523,11 @@
   opacity: 0.5;
   text-decoration: line-through;
 }
+.voice-user-item .vu-soundboard {
+  color: var(--text-positive);
+  font-size: 13px;
+  line-height: 1;
+}
 /* Listen to a sharer's music: a small pill after the note, green while on. */
 .voice-user-item .vu-listen {
   display: inline-flex;

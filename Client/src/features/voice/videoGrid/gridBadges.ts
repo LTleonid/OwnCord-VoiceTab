@@ -5,6 +5,7 @@
 import { createElement, setText } from "@lib/dom";
 import { createIcon } from "@lib/icons";
 import { voiceText } from "../../../i18n/voice";
+import { soundboardText } from "../../../i18n/soundboard";
 import { viewersLabel } from "./viewers";
 import type { GridState } from "./gridState";
 
@@ -57,6 +58,40 @@ export function createGridBadges(st: GridState) {
     }
   }
 
+  /** Draw each camera and avatar tile's live soundboard playing badge. */
+  function applySoundboardPlaying(): void {
+    for (const [el, userId] of stateTiles()) {
+      const clip = userId === null ? undefined : st.soundboardPlaying.get(userId);
+      let badge = el.querySelector<HTMLElement>("[data-testid='tile-soundboard-playing']");
+      if (clip === undefined) {
+        badge?.remove();
+        continue;
+      }
+      if (badge === null) {
+        badge = createElement("span", {
+          class: "video-cell__soundboard",
+          "data-testid": "tile-soundboard-playing",
+        });
+        el.appendChild(badge);
+      }
+      const label = soundboardText("playing.label", { name: clip.name });
+      badge.title = label;
+      badge.setAttribute("aria-label", label);
+      while (badge.firstChild) badge.removeChild(badge.firstChild);
+      if (clip.emoji !== null) {
+        badge.appendChild(
+          createElement(
+            "span",
+            { class: "video-cell__soundboard-emoji", "aria-hidden": "true" },
+            clip.emoji,
+          ),
+        );
+      } else {
+        badge.appendChild(createIcon("volume-2", 14));
+      }
+    }
+  }
+
   /** Draw each screen-share tile's viewer badge: the other members watching
    *  it, and you while a remote share plays here. Hidden at zero. */
   function applyStreamViewers(): void {
@@ -80,5 +115,11 @@ export function createGridBadges(st: GridState) {
     }
   }
 
-  return { stateTiles, applySpeaking, applyUserAudioState, applyStreamViewers };
+  return {
+    stateTiles,
+    applySpeaking,
+    applyUserAudioState,
+    applySoundboardPlaying,
+    applyStreamViewers,
+  };
 }

@@ -13,15 +13,16 @@ import (
 // is only a label: it is dropped before routing and the reply still carries the file's real Content-Type.
 
 // mediaSuffixExts is every extension a media URL may carry; anything else is left alone and 404s as before.
-const mediaSuffixExts = "jpg|jpeg|png|gif|webp|avif|bmp|mp4|mp3|wav"
+const mediaSuffixExts = "jpg|jpeg|png|gif|webp|avif|bmp|mp4|mp3|ogg|wav|webm"
 
-// mediaPathShapes is the five media read routes: files (avatars and banners included), thumbnails, emoji and
-// sticker images and link preview images. An id or hash is one segment without a dot.
+// mediaPathShapes is the six media read routes: files (avatars and banners included), thumbnails, emoji and
+// sticker images, soundboard audio and link preview images. An id or hash is one segment without a dot.
 const mediaPathShapes = `/api/v1/(?:` +
 	`files/[^/.]+/thumb` +
 	`|files/[^/.]+` +
 	`|emoji/[^/.]+/image` +
 	`|stickers/[^/.]+/image` +
+	`|soundboard/[^/.]+/audio` +
 	`|link-previews/images/[^/.]+` +
 	`)`
 
@@ -130,6 +131,10 @@ func mediaSuffixForMIME(mime string) string {
 		return "bmp"
 	case "audio/wav", "audio/x-wav":
 		return "wav"
+	case "audio/ogg":
+		return "ogg"
+	case "audio/webm":
+		return "webm"
 	}
 	switch {
 	case strings.HasPrefix(mime, "image/"):

@@ -127,7 +127,8 @@ type VoiceDeps struct {
 	Mod       VoiceModerator      // used by the voice moderation handlers
 	// Settings backs voice_mod_move's owner-only voice_owner_movable switch; nil
 	// fails closed.
-	Settings SettingsReader
+	Settings   SettingsReader
+	Soundboard *service.SoundboardService
 }
 
 // requirePerm checks a channel permission: nil if allowed, else a Result with

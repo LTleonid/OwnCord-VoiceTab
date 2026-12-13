@@ -7,6 +7,7 @@ import { createElement } from "@lib/dom";
 import { Disposable } from "@lib/disposable";
 import { onPhoneLayoutChange } from "@lib/ui/bottomSheet";
 import { USER_LOCAL_MUTE_CHANGED, USER_VOLUME_CHANGED } from "@lib/constants";
+import { soundboardStore } from "@stores/soundboard.store";
 import { syncVideoSurface } from "@lib/voice/videoSurface";
 import type { MountableComponent } from "@lib/text/safeRender";
 import type { StreamInfo } from "./streamInfo";
@@ -151,6 +152,7 @@ export interface CallState {
   readonly serverDeafened?: boolean;
   /** The chat socket is down: camera and share are inert until it is back. */
   readonly offline?: "reconnecting" | "disconnected";
+  readonly speakDenied?: boolean;
   /** Why share is inert (no permission, video limit), when it is. */
   readonly shareBlock?: string;
   /** Why camera is inert (no video permission), when it is. */
@@ -241,6 +243,7 @@ export function createVideoGrid(): VideoGridComponent {
     callbacks: {},
     speaking: new Set(),
     userAudioState: new Map(),
+    soundboardPlaying: soundboardStore.getState().playingByUser,
     streamViewers: new Map(),
     fullscreenTile: null,
     theatreTile: null,
@@ -342,6 +345,15 @@ export function createVideoGrid(): VideoGridComponent {
     window.addEventListener(USER_VOLUME_CHANGED, api.onMusicVolume, {
       signal: st.gridListeners.signal,
     });
+    st.gridListeners.addCleanup(
+      soundboardStore.subscribeSelector(
+        (s) => s.playingByUser,
+        (map) => {
+          st.soundboardPlaying = map;
+          api.applySoundboardPlaying();
+        },
+      ),
+    );
 
     // Observe container size changes to recalculate tile layout, and the
     // remote tiles' sizes (0 once the grid is closed) for their video views.

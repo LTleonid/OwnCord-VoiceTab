@@ -16,6 +16,7 @@ import { memberDisplayName } from "../../stores/members.store";
 import type { UiState } from "../../stores/ui.store";
 import type { PeerVerification, VoiceState, VoiceUser } from "../../stores/voice.store";
 import type { VoiceSessionsState } from "../../stores/voiceSessions.store";
+import type { PlayingSoundboardClip } from "../../stores/soundboard.store";
 import type { SafetyState } from "../safety/store";
 import { resolveDisplayName } from "../../lib/ui/avatar";
 import { shellText } from "../../i18n/shell";
@@ -50,6 +51,8 @@ export interface VoiceRowInputs {
   readonly musicSharers?: ReadonlySet<number>;
   /** The sharer whose music you listen to, or absent when none. */
   readonly listeningTo?: number;
+  /** Live playing soundboard clips by sender userId, omitted when none. */
+  readonly soundboardPlaying?: ReadonlyMap<number, PlayingSoundboardClip>;
   /** A fresh token per local-mute event: `localSilenced` answers differ after it. */
   readonly localMute: object;
   /** Each occupied voice channel's running session (timer start, status line). */
@@ -126,6 +129,14 @@ function activityModel(member: Member | undefined): VoiceActivityModel | null {
 }
 
 /** One participant row's model, from the snapshot. */
+function soundboardField(
+  inputs: VoiceRowInputs,
+  userId: number,
+): Pick<VoiceUserRowModel, "soundboard"> {
+  const clip = inputs.soundboardPlaying?.get(userId);
+  return clip === undefined ? {} : { soundboard: { name: clip.name, emoji: clip.emoji } };
+}
+
 export function voiceUserModel(
   user: VoiceUser,
   channelId: number,
@@ -163,6 +174,7 @@ export function voiceUserModel(
       inputs.movable.includes(channelId),
     self,
     // Only a tree draws the second line; Classic's model stays as it was.
+    ...soundboardField(inputs, user.userId),
     ...(ctx.tree === true ? { activity: activityModel(member) } : {}),
   };
 }

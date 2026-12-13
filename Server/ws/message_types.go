@@ -56,6 +56,7 @@ const (
 	MsgTypeCallRing          = "call_ring"
 	MsgTypeCallDecline       = "call_decline"
 	MsgTypeChatCommand       = "chat_command" // plugin slash-command dispatch (Phase C)
+	MsgTypeSoundboardPlay    = "soundboard_play"
 )
 
 // Server → Client message types (sent in broadcasts/responses).
@@ -106,6 +107,8 @@ const (
 	MsgTypeRolesUpdate         = "roles_update"
 	MsgTypeEmojiUpdate         = "emoji_update"
 	MsgTypeStickerUpdate       = "sticker_update"
+	MsgTypeSoundboardUpdate    = "soundboard_update"
+	MsgTypeSoundboardPlayed    = "soundboard_played"
 	MsgTypeUploadPolicy        = "upload_policy"        // the upload file-type lists after the owner saves them in the admin panel
 	MsgTypeGameActivityPolicy  = "game_activity_policy" // WP 8.3e-2: whether game activity is shown on this server, unsequenced, after an admin saves the switch; auth_ok carries it on every connect and resume
 	MsgTypeVideoBitrateCap     = "video_bitrate_cap"    // the per-person video upload cap in bits/s (0 = none), unsequenced, after an admin saves it; auth_ok carries it on every connect and resume
@@ -197,6 +200,9 @@ const (
 	// deleted. Nothing was stored, and the client refreshes its picker from
 	// sticker_update.
 	ErrCodeStickerNotFound = "STICKER_NOT_FOUND"
+	// Refines NOT_FOUND: a soundboard_play named a clip that does not exist or
+	// was deleted.
+	ErrCodeSoundboardNotFound = "SOUNDBOARD_NOT_FOUND"
 	// The WS twin of REST's 409 ALREADY_DELETED: the same "already in the
 	// requested end state" refusal, so a client sees one code for the state
 	// rather than FORBIDDEN over WS and ALREADY_DELETED over REST (F23).

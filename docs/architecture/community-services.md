@@ -188,6 +188,12 @@ row 16c in `data-lifecycle.md`): `uploaded_by` moves to an heir on erasure and t
 image file is reclaimed with the row. `message_stickers` is a side row of an
 ordinary message, like `polls`, holds no user id, and goes with its message by
 cascade. It adds no community service.
+**Amended 2026-12-13 (soundboard):** `103_soundboard.sql` adds `soundboard_sounds`.
+A soundboard clip is a server-wide asset managed with MANAGE_SERVER exactly as an
+emoji or sticker is, so it follows their data class (lifecycle row 16d soundboard
+clips in `Server/db/inventory.go` and `data-lifecycle.md`): `uploaded_by` moves to
+an heir on erasure, or the rows are deleted and their stored audio files are
+reclaimed when no heir exists. It adds no community service.
 **Amended 2026-10-21 (threads):** `074_threads.sql` adds the thread columns to
 `channels` (WP 6.9c). A thread is a channel row under a text channel, so its
 messages, attachments, reactions and read state are the existing classes and

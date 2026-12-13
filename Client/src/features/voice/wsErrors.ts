@@ -19,6 +19,7 @@ import { clearAfkMove } from "./moveHint";
 import { livekitSession, log } from "../connection/dispatchContext";
 import type { DispatchWs, Payload } from "../connection/dispatchContext";
 import { connectText } from "../../i18n/connect";
+import { soundboardText } from "../../i18n/soundboard";
 import { WsErrorCode } from "@lib/protocolTypes";
 import { handleCallRefusal } from "../direct-messages/callRefusal";
 /**
@@ -198,6 +199,10 @@ export function handleVoicePasswordRefusal(
  *  the caller's lone call. Returns true when the frame was one. */
 export function handleVoiceError(payload: Payload<"error">, id: string | undefined): boolean {
   if (handleCallRefusal(payload, id)) return true;
+  if (payload.code === WsErrorCode.SOUNDBOARD_NOT_FOUND) {
+    showToast(soundboardText("error.notFound"), "error");
+    return true;
+  }
   // Voice capacity refusals. The server owns the limits (voice_max_users /
   // voice_max_video) and refuses the join or the camera; the client never
   // pre-blocks the click, because its copy of the participant list can lag

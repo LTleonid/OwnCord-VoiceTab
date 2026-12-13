@@ -379,10 +379,13 @@ func erasureReassignAssets(ctx context.Context, tx *sql.Tx, userID int64) ([]str
 		if _, err := tx.ExecContext(ctx, `UPDATE stickers SET uploaded_by = ? WHERE uploaded_by = ?`, heir, userID); err != nil {
 			return nil, fmt.Errorf("EraseAccount reassign stickers: %w", err)
 		}
+		if _, err := tx.ExecContext(ctx, `UPDATE soundboard_sounds SET uploaded_by = ? WHERE uploaded_by = ?`, heir, userID); err != nil {
+			return nil, fmt.Errorf("EraseAccount reassign soundboard_sounds: %w", err)
+		}
 		return nil, nil
 	case errors.Is(err, sql.ErrNoRows):
 		var files []string
-		for _, table := range []string{"emoji", "stickers"} {
+		for _, table := range []string{"emoji", "stickers", "soundboard_sounds"} {
 			removed, err := erasureDeleteAssetRows(ctx, tx, table, userID)
 			if err != nil {
 				return nil, err
@@ -423,7 +426,8 @@ func referencedStoredFilesSQL(n int) string {
 	// G202: `in` is "?" placeholders only; every name is bound by the caller.
 	return `SELECT stored_as FROM attachments WHERE stored_as IN (` + in + `)` + //nolint:gosec
 		` UNION SELECT filename FROM emoji WHERE filename IN (` + in + `)` +
-		` UNION SELECT filename FROM stickers WHERE filename IN (` + in + `)`
+		` UNION SELECT filename FROM stickers WHERE filename IN (` + in + `)` +
+		` UNION SELECT filename FROM soundboard_sounds WHERE filename IN (` + in + `)`
 }
 
 // ReferencedStoredFiles reports which of names are still referenced by a row, for storage
@@ -439,7 +443,8 @@ func (d *DB) ReferencedStoredFiles(ctx context.Context, names []string) (map[str
 			args = append(args, n)
 		}
 		query := referencedStoredFilesSQL(len(batch))
-		all := make([]any, 0, 3*len(args))
+		all := make([]any, 0, 4*len(args))
+		all = append(all, args...)
 		all = append(all, args...)
 		all = append(all, args...)
 		all = append(all, args...)

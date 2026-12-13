@@ -104,6 +104,7 @@ var batchAllowed = []batchAllowedRoute{
 	batchAllow(`^/api/v1/blocks/?$`, "/api/v1/blocks/", "/api/v1/blocks/"),
 	batchAllow(`^/api/v1/emoji/?$`, "/api/v1/emoji/", "/api/v1/emoji/"),
 	batchAllow(`^/api/v1/stickers/?$`, "/api/v1/stickers/", "/api/v1/stickers/"),
+	batchAllow(`^/api/v1/soundboard/?$`, "/api/v1/soundboard/", "/api/v1/soundboard/"),
 	batchAllow(`^/api/v1/gif/favorites$`, "/api/v1/gif/favorites", "/api/v1/gif/favorites"),
 	batchAllow(`^/api/v1/push/vapid$`, "/api/v1/push/vapid", "/api/v1/push/vapid"),
 	batchAllow(`^/api/v1/channels/[0-9]+/messages$`, "/api/v1/channels/{id}/messages", "/api/v1/channels/3/messages"),

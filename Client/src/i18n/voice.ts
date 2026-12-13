@@ -74,6 +74,7 @@ export const voiceText = defineCatalog("voice", {
   "volume.reset": "Reset Volume",
   "volume.resetFull": "User Volume: 100%",
   "volume.mute": "Mute",
+  "volume.muteSoundboard": "Mute Soundboard",
   "volume.serverMute": "Server Mute",
   "volume.serverUnmute": "Server Unmute",
   "volume.serverDeafen": "Server Deafen",

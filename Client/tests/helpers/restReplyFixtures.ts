@@ -143,6 +143,16 @@ export const REST_REPLY_FIXTURES: { readonly [K in keyof RestReplyShapes]: RestR
   InviteResponse: invite,
   InviteResponseList: [invite],
   EmojiResponse: { id: 1, shortcode: "wave", url: "/e/1" },
+  SoundboardList: [
+    {
+      id: 1,
+      name: "Horn",
+      emoji: "📣",
+      volume: 100,
+      duration_ms: 800,
+      url: "/api/v1/soundboard/1/audio",
+    },
+  ],
   EmojiResponseList: [],
   StickerResponseList: [],
   ChannelResponse: channel,

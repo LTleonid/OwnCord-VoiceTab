@@ -213,6 +213,12 @@ func TestWAFMiddleware_AllowsLargeGroupIconUploadBody(t *testing.T) {
 	assertWAFPassesBody(t, "/api/v1/dms/12/icon", "image/png", 1_100_000)
 }
 
+func TestWAFMiddleware_AllowsLargeSoundboardUploadBody(t *testing.T) {
+	t.Parallel()
+	// >1 MiB; soundboard uses the upload max_size_mb envelope
+	assertWAFPassesBody(t, "/api/v1/soundboard/", "audio/mpeg", 1_500_000)
+}
+
 func TestWAFMiddleware_PreservesReadableBodyForDownstream(t *testing.T) {
 	t.Parallel()
 	const requestBody = `{"message":"hello world"}`

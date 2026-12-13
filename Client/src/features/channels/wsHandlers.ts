@@ -68,6 +68,7 @@ export {
   applyReadyReadPointer,
   applyReadyEmoji,
   applyReadyStickers,
+  applyReadySoundboard,
 } from "./wsReadySlices";
 export { applyReadyGameActivities } from "./wsGameActivity";
 export { applyAuthOkChannelPolicies } from "./wsAuthOkPolicies";

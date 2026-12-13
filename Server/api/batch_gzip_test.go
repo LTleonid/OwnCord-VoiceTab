@@ -69,6 +69,7 @@ func TestBatchGzipRoutes_AreTheReviewedSubset(t *testing.T) {
 	want := map[string]bool{
 		"/api/v1/emoji/":                                    true,
 		"/api/v1/stickers/":                                 true,
+		"/api/v1/soundboard/":                               true,
 		"/api/v1/channels/{id}/messages":                    true,
 		"/api/v1/channels/{id}/messages/around/{messageId}": true,
 		"/api/v1/channels/{id}/pins":                        true,
@@ -108,7 +109,7 @@ func TestBatch_GzipDecision(t *testing.T) {
 	}{
 		{[]string{"/channels/5/messages?limit=50", "/channels/5/pins", "/channels/5/threads"}, true},
 		{[]string{"/channels/5/messages/around/9", "/channels/5/pins"}, true},
-		{[]string{"/emoji", "/stickers/"}, true},
+		{[]string{"/emoji", "/stickers/", "/soundboard/"}, true},
 		{[]string{"/channels/5/messages"}, true},
 		{[]string{"/channels/5/messages", "/channels/6/messages"}, false},
 		{[]string{"/channels/5/messages", "/channels/5/pins", "/channels/50/threads"}, false},

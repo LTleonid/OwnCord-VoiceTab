@@ -13,6 +13,12 @@ import {
 import { setMembers } from "../../stores/members.store";
 import { emojiStore, setCustomEmoji } from "../../stores/emoji.store";
 import { setStickers, stickersStore } from "../../stores/stickers.store";
+import {
+  clearSoundboard,
+  setSoundboardSounds,
+  setSoundboardSupported,
+  soundboardStore,
+} from "../../stores/soundboard.store";
 import { uiStore } from "../../stores/ui.store";
 import { loadLastChannel } from "../../lib/prefs/lastChannel";
 import { forgetPendingMarkUnread, isChannelAway, markChannelReadSeen } from "@stores/readState";
@@ -176,4 +182,32 @@ export function applyReadyStickers(api: DispatchApi | undefined): void {
     .listStickers()
     .then((list) => setStickers(list, revAtFetch))
     .catch((err) => log.warn("Failed to load custom stickers", { error: String(err) }));
+}
+
+/**
+ * The soundboard catalog slice of `ready` and `auth_ok` resume: records
+ * `capabilities.soundboard` on full ready, clears stale state when absent,
+ * and fetches GET /api/v1/soundboard whenever supported.
+ */
+export function applyReadySoundboard(
+  api: DispatchApi | undefined,
+  payload?: Payload<"ready">,
+): void {
+  if (payload !== undefined) {
+    const supported = payload.capabilities?.soundboard === true;
+    if (!supported) {
+      clearSoundboard();
+      return;
+    }
+    setSoundboardSupported(true);
+  } else if (!soundboardStore.getState().supported) {
+    return;
+  }
+
+  if (api?.listSoundboard === undefined) return;
+  const revAtFetch = soundboardStore.getState().rev;
+  api
+    .listSoundboard()
+    .then((list) => setSoundboardSounds(list, revAtFetch))
+    .catch((err) => log.warn("Failed to load soundboard clips", { error: String(err) }));
 }

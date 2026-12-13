@@ -5,6 +5,7 @@ import type { ServerRestartReasonValue, WsErrorCodeValue } from "./protocolTypes
 import type {
   EmojiResponse,
   ReadyRole,
+  SoundboardSoundResponse,
   StickerResponse,
   UserStatus,
   UserWithRole,
@@ -117,6 +118,29 @@ export interface EmojiUpdatePayload {
  */
 export interface StickerUpdatePayload {
   readonly stickers: readonly StickerResponse[];
+}
+
+/**
+ * `soundboard_update` — the server's whole soundboard clip list after an
+ * upload, edit or delete, replaced wholesale like `sticker_update`.
+ */
+export interface SoundboardUpdatePayload {
+  readonly sounds: readonly SoundboardSoundResponse[];
+}
+
+/**
+ * `soundboard_played` — broadcast to peers in a voice channel when a member
+ * triggers a soundboard clip.
+ */
+export interface SoundboardPlayedPayload {
+  readonly channel_id: number;
+  readonly user_id: number;
+  readonly sound_id: number;
+  readonly name: string;
+  readonly emoji: string | null;
+  readonly volume: number;
+  readonly duration_ms: number;
+  readonly url: string;
 }
 
 /**

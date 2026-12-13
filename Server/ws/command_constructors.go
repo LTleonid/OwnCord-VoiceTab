@@ -52,6 +52,7 @@ var commandConstructors = map[string]func(userID int64, reqID string, raw json.R
 	MsgTypeThreadFocus:     parseThreadFocus,
 	MsgTypeThreadFollow:    parseThreadFollow,
 	MsgTypeSidebarPin:      parseSidebarPin,
+	MsgTypeSoundboardPlay:  parseSoundboardPlay,
 	MsgTypeForumPostCreate: parseForumPostCreate,
 
 	MsgTypeChatEdit: func(userID int64, reqID string, raw json.RawMessage) (Command, error) {
@@ -378,6 +379,20 @@ var commandConstructors = map[string]func(userID int64, reqID string, raw json.R
 			IV:           p.IV,
 		}, nil
 	},
+}
+
+func parseSoundboardPlay(userID int64, _ string, raw json.RawMessage) (Command, error) {
+	var p struct {
+		SoundID json.Number `json:"sound_id"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("invalid soundboard_play payload: %w", err)
+	}
+	soundID, err := positiveID(p.SoundID, "sound_id")
+	if err != nil {
+		return nil, err
+	}
+	return SoundboardPlayCmd{userID: userID, SoundID: soundID}, nil
 }
 
 func getCommandConstructor(msgType string) (func(int64, string, json.RawMessage) (Command, error), bool) {

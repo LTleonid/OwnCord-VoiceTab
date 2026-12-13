@@ -40,6 +40,7 @@ import {
 import { settleVoiceLeave } from "./leaveOwed";
 import { handleVoiceChannelSession, pruneEmptyVoiceSessions } from "./channelSessions";
 import { channelsStore } from "../../stores/channels.store";
+import { setSoundboardSounds } from "../../stores/soundboard.store";
 import { membersStore, memberDisplayName } from "../../stores/members.store";
 import { livekitSession, cancelVoiceRejoin, log, route } from "../connection/dispatchContext";
 import type { DispatchWs, Payload, ReconnectClock, WsRoute } from "../connection/dispatchContext";
@@ -381,6 +382,16 @@ export function handleVoiceE2eeOffer(payload: Payload<"voice_e2ee_offer">): void
   );
 }
 
+export function handleSoundboardUpdate(payload: Payload<"soundboard_update">): void {
+  setSoundboardSounds(payload.sounds);
+}
+
+export function handleSoundboardPlayedFrame(payload: Payload<"soundboard_played">): void {
+  void import("./soundboardPlayer").then(({ handleSoundboardPlayed }) =>
+    handleSoundboardPlayed(payload),
+  );
+}
+
 export { snapshotReadyVoice, publishReadyIdentity } from "./wsReady";
 export {
   handleVoiceJoinRollback,
@@ -423,4 +434,6 @@ export const wsRoutes: readonly WsRoute[] = [
   route(S.VOICE_E2EE_OFFER, () => handleVoiceE2eeOffer),
   route(S.VOICE_WATCHING, () => handleVoiceWatching),
   route(S.VOICE_SPEAKING, () => handleVoiceSpeaking),
+  route(S.SOUNDBOARD_UPDATE, () => handleSoundboardUpdate),
+  route(S.SOUNDBOARD_PLAYED, () => handleSoundboardPlayedFrame),
 ];

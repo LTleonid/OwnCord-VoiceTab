@@ -26,8 +26,13 @@ export function createGridStreams(st: GridState, api: GridApi) {
   const menus = createGridMenus(st, api);
   const { tileMenuOptions, selfMenuOptions, applyVolume, onUserLocalMute } = menus;
   const { buildTile, buildSelfCover } = createGridTileBuild(st, api, menus);
-  const { stateTiles, applySpeaking, applyUserAudioState, applyStreamViewers } =
-    createGridBadges(st);
+  const {
+    stateTiles,
+    applySpeaking,
+    applyUserAudioState,
+    applySoundboardPlaying,
+    applyStreamViewers,
+  } = createGridBadges(st);
   /** Attach ended/mute/unmute listeners on the first video track to handle stale tiles. */
   /** On the tile and on its video, so a video in its pop-out window hides
    *  its stalled frame too. */
@@ -178,6 +183,7 @@ export function createGridStreams(st: GridState, api: GridApi) {
     api.beforeChrome(entry.el);
     applySpeaking();
     applyUserAudioState();
+    applySoundboardPlaying();
     applyStreamViewers();
     api.syncTileNav();
     api.relayout();
@@ -366,6 +372,7 @@ export function createGridStreams(st: GridState, api: GridApi) {
     stateTiles,
     applySpeaking,
     applyUserAudioState,
+    applySoundboardPlaying,
     applyStreamViewers,
   };
 }

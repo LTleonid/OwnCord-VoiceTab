@@ -56,6 +56,9 @@ type Result struct {
 	// RelayVoiceSpeaking relays the sender's own speaking ring (voice_speak) from the
 	// applier, only if the slot is still in that channel. Nothing is stored.
 	RelayVoiceSpeaking *voiceSpeakingRelay
+	// RelaySoundboardPlay relays a soundboard_played event to everyone in the
+	// sender's voice channel, only while the slot is still in that channel.
+	RelaySoundboardPlay *soundboardPlayRelay
 	// SetVoiceJoinToken caches the voice join token on the client
 	// (voice_token_refresh falls back to the DB).
 	SetVoiceJoinToken *string

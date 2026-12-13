@@ -6,6 +6,7 @@ import { dmStore } from "../../src/stores/dm.store";
 import { blocksStore } from "../../src/stores/blocks.store";
 import { emojiStore, clearCustomEmoji } from "../../src/stores/emoji.store";
 import { stickersStore, clearStickers } from "../../src/stores/stickers.store";
+import { soundboardStore, clearSoundboard } from "../../src/stores/soundboard.store";
 import { uiStore } from "../../src/stores/ui.store";
 import { resetJoinRequest } from "../../src/features/voice/joinRequest";
 import type { WsClient, WsListener, ConnectionState } from "../../src/lib/ws";
@@ -121,6 +122,8 @@ export function resetDispatcherStores(): void {
   emojiStore.flush();
   clearStickers();
   stickersStore.flush();
+  clearSoundboard();
+  soundboardStore.flush();
 }
 
 /** The mock socket of the running test; the harness replaces it before each test. */

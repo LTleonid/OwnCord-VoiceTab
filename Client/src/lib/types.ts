@@ -46,6 +46,7 @@ export type {
   ReadyRole,
   ThreadAutoArchiveMinutes,
   EmojiResponse,
+  SoundboardSoundResponse,
   StickerResponse,
   MessageStickerInfo,
 } from "./wireCommon";
@@ -102,7 +103,12 @@ export type {
   VoiceSpeakersPayload,
   DmChannelPayload,
 } from "./wireServer";
-export type { PresenceBatchEntry, MemberJoinPayload, DmRequestListItem } from "./wireVoiceDm";
+export type {
+  PresenceBatchEntry,
+  MemberJoinPayload,
+  DmRequestListItem,
+  SoundboardPlayedPayload,
+} from "./wireVoiceDm";
 export type { PollCreateAnswer } from "./wireClient";
 export type { ServerMessage, ClientMessage } from "./wireUnions";
 

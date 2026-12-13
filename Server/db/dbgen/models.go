@@ -633,6 +633,18 @@ type SidebarPinRev struct {
 	Rev    int64 `json:"rev"`
 }
 
+type SoundboardSound struct {
+	ID         int64   `json:"id"`
+	Name       string  `json:"name"`
+	Emoji      *string `json:"emoji"`
+	Volume     int64   `json:"volume"`
+	DurationMs int64   `json:"durationMs"`
+	Filename   string  `json:"filename"`
+	MimeType   string  `json:"mimeType"`
+	UploadedBy int64   `json:"uploadedBy"`
+	CreatedAt  string  `json:"createdAt"`
+}
+
 type Sticker struct {
 	ID         int64   `json:"id"`
 	Name       string  `json:"name"`

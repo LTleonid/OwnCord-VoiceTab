@@ -33,6 +33,7 @@ func TestRequestLogger_Levels(t *testing.T) {
 		{"thumbnail with extension is debug", http.MethodGet, "/api/v1/files/abc/thumb.webp", http.StatusOK, "level=DEBUG"},
 		{"emoji image 200 is debug", http.MethodGet, "/api/v1/emoji/12/image", http.StatusOK, "level=DEBUG"},
 		{"sticker image 200 is debug", http.MethodGet, "/api/v1/stickers/12/image.png", http.StatusOK, "level=DEBUG"},
+		{"soundboard audio 200 is debug", http.MethodGet, "/api/v1/soundboard/12/audio.ogg", http.StatusOK, "level=DEBUG"},
 		{"link preview image 200 is debug", http.MethodGet, "/api/v1/link-previews/images/ab12cd", http.StatusOK, "level=DEBUG"},
 		{"file 404 is warn", http.MethodGet, "/api/v1/files/abc", http.StatusNotFound, "level=WARN"},
 		{"thumbnail 403 is warn", http.MethodGet, "/api/v1/files/abc/thumb", http.StatusForbidden, "level=WARN"},
@@ -42,6 +43,8 @@ func TestRequestLogger_Levels(t *testing.T) {
 		{"sticker list is info", http.MethodGet, "/api/v1/stickers", http.StatusOK, "level=INFO"},
 		{"emoji delete is info", http.MethodDelete, "/api/v1/emoji/12", http.StatusOK, "level=INFO"},
 		{"sticker patch is info", http.MethodPatch, "/api/v1/stickers/12", http.StatusOK, "level=INFO"},
+		{"soundboard list is info", http.MethodGet, "/api/v1/soundboard/", http.StatusOK, "level=INFO"},
+		{"soundboard patch is info", http.MethodPatch, "/api/v1/soundboard/12", http.StatusOK, "level=INFO"},
 		{"media lookalike is info", http.MethodGet, "/api/v1/files/abc/thumb/x", http.StatusOK, "level=INFO"},
 		{"unknown extension is info", http.MethodGet, "/api/v1/files/abc.exe", http.StatusOK, "level=INFO"},
 	}

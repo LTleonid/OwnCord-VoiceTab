@@ -429,7 +429,7 @@ func (h *Hub) readReady(ctx context.Context, database ReadySnapshotReader, userI
 	return &readyFields{
 		head: readyHead{
 			Activities:   readyActivities(live, userID),
-			Capabilities: readyCapabilities(retryFloorMS, h.threadHub.svc != nil, h.settings.gameActivity.on.Load(), h.settings.linkPreviews.Load(), h.sidebarPins != nil),
+			Capabilities: readyCapabilities(retryFloorMS, h.threadHub.svc != nil, h.settings.gameActivity.on.Load(), h.settings.linkPreviews.Load(), h.sidebarPins != nil, h.soundboard != nil),
 			Categories:   categories,
 			Channels:     channelPayloads,
 			DMChannels:   dmChannels,

@@ -2,7 +2,7 @@
 // mediaControl.ts. Both are whole synchronous helpers.
 import { Track } from "livekit-client";
 import type { WsClient } from "../../lib/ws";
-import { setCameraDenied, setShareDenied } from "../../stores/voice.store";
+import { setCameraDenied, setShareDenied, setSpeakDenied } from "../../stores/voice.store";
 import type { VoiceRoom } from "@lib/voice/voiceRoom";
 
 /** Whether the SFU grant lets this room publish `source`; an empty source
@@ -26,6 +26,7 @@ export function cameraPublishAllowed(room: VoiceRoom): boolean {
 export function syncPublishGrants(room: VoiceRoom): void {
   setShareDenied(!publishAllowed(room, Track.Source.ScreenShare));
   setCameraDenied(!publishAllowed(room, Track.Source.Camera));
+  setSpeakDenied(!publishAllowed(room, Track.Source.Microphone));
 }
 
 /** Tell the server (and so every peer's roster) the mute state this client now holds. */

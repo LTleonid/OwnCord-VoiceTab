@@ -43,6 +43,7 @@ type Services struct {
 	Uploads        *UploadService
 	Voice          *VoiceService
 	Stickers       *StickerService
+	Soundboard     *SoundboardService
 	ChannelPrivacy *ChannelPrivacyService
 	Tokens         *TokenService
 	Sessions       *SessionService
@@ -145,6 +146,7 @@ func New(st Store, limiter *auth.RateLimiter) *Services {
 		Webhooks:        newWebhooksIfStored(st, messages),
 		Welcome:         welcome,
 		Stickers:        newStickersIfStored(st, emoji),
+		Soundboard:      newSoundboardIfStored(st, emoji),
 		UserNotes:       userNotes,
 		SidebarPins:     sidebarPins,
 		Privacy:         privacy,
@@ -188,6 +190,15 @@ func newStickersIfStored(st any, emoji *EmojiService) *StickerService {
 		return nil
 	}
 	return NewStickerService(ss, emoji)
+}
+
+// newSoundboardIfStored is the soundboard service, or nil when the Store cannot hold soundboard clips (a test double).
+func newSoundboardIfStored(st any, emoji *EmojiService) *SoundboardService {
+	ss, ok := st.(SoundboardStore)
+	if !ok {
+		return nil
+	}
+	return NewSoundboardService(ss, emoji)
 }
 
 // newWebhooksIfStored is the webhook service, or nil when the Store cannot hold webhooks (a test double).

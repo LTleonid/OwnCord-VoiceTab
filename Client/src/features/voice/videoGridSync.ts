@@ -75,6 +75,7 @@ export function syncGridCallState(
     ...(cameraBlock === null ? {} : { cameraBlock }),
     ...(isPhoneCallHold(state) ? { phoneHold: true } : {}),
     ...(state.currentChannelId !== null && state.inAfkChannel === true ? { afkLocked: true } : {}),
+    ...(state.speakDenied === true ? { speakDenied: true } : {}),
   };
   const callKey = JSON.stringify(callState);
   if (callKey === memo.prevCallState) return;

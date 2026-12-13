@@ -38,7 +38,7 @@ Note: chi's `middleware.RealIP` is deliberately **not** used -- forwarding heade
 
 <!-- gendocs:routes:start -->
 
-Generated from the mounted router by `cd Server && go run -tags otel,wazero ./cmd/gendocs` — do not edit by hand; `make docs-verify` fails when it drifts. 280 routes, from the `otel,wazero` build with every optional family enabled (uploads, voice, the GIF proxy, the browser client portal, and telemetry with the Prometheus exporter, which is what mounts `/metrics`).
+Generated from the mounted router by `cd Server && go run -tags otel,wazero ./cmd/gendocs` — do not edit by hand; `make docs-verify` fails when it drifts. 285 routes, from the `otel,wazero` build with every optional family enabled (uploads, voice, the GIF proxy, the browser client portal, and telemetry with the Prometheus exporter, which is what mounts `/metrics`).
 
 | Method  | Path                                                                 |
 | ------- | -------------------------------------------------------------------- |
@@ -263,6 +263,11 @@ Generated from the mounted router by `cd Server && go run -tags otel,wazero ./cm
 | GET     | `/api/v1/search`                                                     |
 | GET     | `/api/v1/server-icon`                                                |
 | GET     | `/api/v1/server-info`                                                |
+| GET     | `/api/v1/soundboard/`                                                |
+| POST    | `/api/v1/soundboard/`                                                |
+| DELETE  | `/api/v1/soundboard/{id}`                                            |
+| PATCH   | `/api/v1/soundboard/{id}`                                            |
+| GET     | `/api/v1/soundboard/{id}/audio`                                      |
 | GET     | `/api/v1/stickers/`                                                  |
 | POST    | `/api/v1/stickers/`                                                  |
 | DELETE  | `/api/v1/stickers/{id}`                                              |
@@ -3705,6 +3710,46 @@ Messages that carried the sticker stay, with their name and a `null` `id` and
 | 400    | `BAD_REQUEST` | id is not a positive integer |
 | 403    | `FORBIDDEN`   | caller lacks MANAGE_SERVER   |
 | 404    | `NOT_FOUND`   | no sticker with that id      |
+
+---
+
+## Soundboard
+
+Custom voice soundboard clips. Reads are open to every authenticated member;
+uploading, editing and deleting require **MANAGE_SERVER**. Every clip keeps a
+`name` (trimmed 2..32 runes matching `^[\p{L}\p{N} _-]{2,32}$`, unique ignoring
+case), optional `emoji`, `volume` (`10..100`, default `100`), `duration_ms`
+(`0..15000`), and an audio file (`audio/mpeg`, `audio/ogg`, `audio/wav`, or
+`audio/webm`, bounded only by `upload.max_size_mb`, with no per-server clip
+count cap).
+
+### GET /api/v1/soundboard/
+
+List all soundboard clips, ordered by name ignoring case. **Auth:** Required.
+
+### GET /api/v1/soundboard/{id}/audio
+
+Serve the audio bytes for one soundboard clip. **Auth:** Required.
+Supports media suffix paths (`.mp3`, `.ogg`, `.wav`, `.webm`). Sets
+`X-Content-Type-Options: nosniff`, `Content-Disposition: inline`, and
+`Cache-Control: private, max-age=86400, immutable`.
+
+### POST /api/v1/soundboard/
+
+Upload a soundboard clip via `multipart/form-data` (`name`, optional `emoji`,
+optional `volume`, optional `duration_ms`, `file`). **Auth:** Required,
+**MANAGE_SERVER** (10 uploads/min per user). Broadcasts `soundboard_update` on
+success (`201 Created`).
+
+### PATCH /api/v1/soundboard/{id}
+
+Update `name`, `emoji`, and/or `volume` via JSON (`{"emoji": ""}` clears the
+emoji). **Auth:** Required, **MANAGE_SERVER**. Broadcasts `soundboard_update`.
+
+### DELETE /api/v1/soundboard/{id}
+
+Delete a soundboard clip and unlink its stored file. **Auth:** Required,
+**MANAGE_SERVER**. Broadcasts `soundboard_update` (`204 No Content`).
 
 ---
 

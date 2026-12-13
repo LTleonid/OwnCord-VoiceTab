@@ -226,6 +226,7 @@ export function withJoinedChannel(prev: VoiceState, channelId: number, now: numb
     voiceStatus: "joining",
     shareDenied: false,
     cameraDenied: false,
+    speakDenied: false,
     // A fresh join starts clean — any degraded flag belongs to the
     // previous session's worker, not this one.
     encryptionDegraded: false,
@@ -260,6 +261,7 @@ export function withLeftChannel(prev: VoiceState, currentUserId: number): VoiceS
     encryptionDegraded: false,
     shareDenied: false,
     cameraDenied: false,
+    speakDenied: false,
     peerVideoDecode: new Map<number, readonly string[]>(),
     peerKeySlots: new Set<number>(),
     peerBoundOffers: new Set<number>(),

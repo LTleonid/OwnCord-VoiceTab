@@ -244,6 +244,8 @@ var commandPayloadSeeds = []struct {
 	{MsgTypeThreadFollow, `{"thread_id":1,"follow":true}`},
 	{MsgTypeSidebarPin, `{"channel_id":1,"pinned":true}`},
 	{MsgTypeSidebarPin, `{"channel_id":"x","pinned":null}`},
+	{MsgTypeSoundboardPlay, `{"sound_id":1}`},
+	{MsgTypeSoundboardPlay, `{"sound_id":0}`},
 	{MsgTypeChatDelete, `{"message_id":1}`},
 	{MsgTypeTypingStart, `{"channel_id":0}`},
 	{MsgTypeMarkRead, `{"channel_id":-1}`},

@@ -109,6 +109,13 @@ var routeGroups = []routeGroup{
 		if d.svc.Stickers != nil {
 			MountStickerRoutes(r, d.svc, d.store, d.limiter, d.hub)
 		}
+		var sbBroadcaster SoundboardBroadcaster
+		if d.hub != nil {
+			sbBroadcaster = d.hub
+		}
+		if d.svc.Soundboard != nil {
+			MountSoundboardRoutes(r, d.svc, d.store, d.limiter, sbBroadcaster)
+		}
 	}},
 	// The webhook post route takes no session: the id and token in the path are the credential.
 	{"webhooks", func(r chi.Router, d *routeDeps) { MountWebhookRoutes(r, d.svc, d.limiter, d.cfg.Server.TrustedProxies) }},

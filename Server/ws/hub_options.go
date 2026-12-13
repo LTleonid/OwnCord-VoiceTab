@@ -193,6 +193,7 @@ func NewHub(opts HubOptions) (*Hub, error) {
 		callDeps.DMSvc = svc.DMs
 		h.seams.messageSvc = svc.Messages
 		h.perms = svc.Permissions
+		h.soundboard = svc.Soundboard
 		// So @here's offline narrowing can tell a disconnected idle/dnd reader (users.status keeps
 		// their last choice) from a connected one, the live-connection rule presentableMembers
 		// applies.
@@ -251,6 +252,7 @@ func (h *Hub) voiceDeps() VoiceDeps {
 		KeyHolder:   h,
 		Mod:         h,
 		Settings:    h.settings.cache.Reader(),
+		Soundboard:  h.soundboard,
 	}
 }
 

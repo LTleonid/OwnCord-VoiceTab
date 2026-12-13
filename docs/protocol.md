@@ -96,15 +96,15 @@ The sequence number system enables reconnection with state recovery.
 
 ### Which Messages Get seq
 
-| Category           | Has seq? | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Channel broadcasts | Yes      | `chat_message`, `chat_edited`, `chat_deleted`, `chat_bulk_deleted`, `chat_pinned`, `reaction_update`, `poll_update`, `message_link_previews`                                                                                                                                                                                                                                                                                               |
-| Global broadcasts  | Yes      | `presence`, `presence_batch` (see below), `member_join`, `member_update`, `member_update_batch`, `member_ban`, `roles_update`, `emoji_update`, `sticker_update`, `voice_state` (broadcast form; see below), `voice_leave`, `channel_update`, `channel_delete`, `server_restart`                                                                                                                                                            |
-| Ephemeral          | No       | `typing`, `upload_policy` (see below), `game_activity_policy` (see below), `video_bitrate_cap` (see below), `notification_default` (see below), a full `presence_batch` snapshot (see below), `mod_queue`, `mod_action`, `member_timeouts` (see below), `channel_categories` (see below), `appeal_status`, `mention_count`, `read_state`, `channel_activity`, `thread_follow_update`, `channel_create` (targeted per recipient; see below) |
-| DM chat events     | Yes      | DM `chat_message`, `chat_edited`, `chat_deleted`, `reaction_update`, `poll_update`, `message_link_previews` — sequenced and replayable exactly like channel broadcasts, delivered only to the DM's participants                                                                                                                                                                                                                            |
-| DM lifecycle       | No       | `dm_channel_open`, `dm_channel_close`, `dm_request` (B5-6)                                                                                                                                                                                                                                                                                                                                                                                 |
-| Call signalling    | No       | `call_incoming`, `call_declined`                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Direct responses   | No       | `auth_ok`, `auth_error`, `chat_send_ok`, `chat_forward_ok`, `poll_create_ok`, `poll_vote_ok`, `poll_end_ok`, `error`, `voice_config`, `voice_token`, `pong`                                                                                                                                                                                                                                                                                |
+| Category           | Has seq? | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Channel broadcasts | Yes      | `chat_message`, `chat_edited`, `chat_deleted`, `chat_bulk_deleted`, `chat_pinned`, `reaction_update`, `poll_update`, `message_link_previews`                                                                                                                                                                                                                                                                                                                                         |
+| Global broadcasts  | Yes      | `presence`, `presence_batch` (see below), `member_join`, `member_update`, `member_update_batch`, `member_ban`, `roles_update`, `emoji_update`, `sticker_update`, `soundboard_update`, `voice_state` (broadcast form; see below), `voice_leave`, `channel_update`, `channel_delete`, `server_restart`                                                                                                                                                                                 |
+| Ephemeral          | No       | `typing`, `soundboard_played` (voice channel only), `upload_policy` (see below), `game_activity_policy` (see below), `video_bitrate_cap` (see below), `notification_default` (see below), a full `presence_batch` snapshot (see below), `mod_queue`, `mod_action`, `member_timeouts` (see below), `channel_categories` (see below), `appeal_status`, `mention_count`, `read_state`, `channel_activity`, `thread_follow_update`, `channel_create` (targeted per recipient; see below) |
+| DM chat events     | Yes      | DM `chat_message`, `chat_edited`, `chat_deleted`, `reaction_update`, `poll_update`, `message_link_previews` — sequenced and replayable exactly like channel broadcasts, delivered only to the DM's participants                                                                                                                                                                                                                                                                      |
+| DM lifecycle       | No       | `dm_channel_open`, `dm_channel_close`, `dm_request` (B5-6)                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Call signalling    | No       | `call_incoming`, `call_declined`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Direct responses   | No       | `auth_ok`, `auth_error`, `chat_send_ok`, `chat_forward_ok`, `poll_create_ok`, `poll_vote_ok`, `poll_end_ok`, `error`, `voice_config`, `voice_token`, `pong`                                                                                                                                                                                                                                                                                                                          |
 
 **Presence is sequenced, but droppable.** Connect and disconnect presence
 arrives as `presence_batch` (one frame per coalescing window), a status change
@@ -584,7 +584,7 @@ Sent once after `auth_ok` (fresh connection or replay fallback).
 
 ### Payload Fields
 
-**capabilities:** `{ "message_retry_window_seconds": 86400, "message_retry_floor_ms": 0, "threads": true, "forums": true, "thread_follows": true, "sidebar_pins": true, "game_activity": true, "listening_activity": true, "link_previews": true }`. From epoch 2 the server no longer sends the flags it used to advertise for the features every epoch-2 server has: `message_deduplication`, `read_pointer`, `user_notes`, `profile_banners`, `dm_privacy`, `polls`, `stickers`, `multi_role`, `manage_nicknames`, `media_suffix`, `id_mentions`, `voice_messages`, `voice_speaking`, `channel_media` and `batch_reads`. A client of this epoch assumes each of those features is present and does not read the flags. `threads` means the server supports the thread frames and `GET /api/v1/channels/{id}/threads` (see Threads); a client that does not see it shows no thread controls. `ready` never lists thread rows in `channels`. `thread_follows` means the server understands `thread_follow`, sends `thread_follow_update` and lists the viewer's followed threads in `ready.threads`; a client that does not see it shows no Follow control and no followed threads. It is only ever `true` together with `threads`. `sidebar_pins` means the server understands `sidebar_pin`, sends `sidebar_pins_update` and carries the viewer's pins as `ready.sidebar_pins`; a client that does not see it shows no Pin control. `link_previews` means the server builds link cards: it sends `link_previews` on history messages and `message_link_previews` frames (see below). It is `false` while `link_previews.enabled` is off or the unfurl workers are not running, and a client that does not see it keeps fetching previews itself. `listening_activity` (WP 8.10a) means the server understands `listening_update`, carries a member's song as `listening` on `presence` and `presence_batch` and as `ready.listening`, and has member activity switched on right now; it follows the same admin switch as `game_activity` and is `false` while it is off. A client that does not see it sends no `listening_update` and shows no song. `game_activity` means the server understands `activity_update`, carries a member's game as `activity` on `presence` and `presence_batch` and as `ready.activities`, and has game activity switched on right now (WP 8.3e-2: an admin can turn it off, and the flag is then `false`, like `threads` tracking whether threads are available); a client that does not see it sends no `activity_update` and shows no game. The runtime switch is [`game_activity_policy`](#game_activity_policy-server---client-broadcast).
+**capabilities:** `{ "message_retry_window_seconds": 86400, "message_retry_floor_ms": 0, "threads": true, "forums": true, "thread_follows": true, "sidebar_pins": true, "soundboard": true, "game_activity": true, "listening_activity": true, "link_previews": true }`. From epoch 2 the server no longer sends the flags it used to advertise for the features every epoch-2 server has: `message_deduplication`, `read_pointer`, `user_notes`, `profile_banners`, `dm_privacy`, `polls`, `stickers`, `multi_role`, `manage_nicknames`, `media_suffix`, `id_mentions`, `voice_messages`, `voice_speaking`, `channel_media` and `batch_reads`. A client of this epoch assumes each of those features is present and does not read the flags. `threads` means the server supports the thread frames and `GET /api/v1/channels/{id}/threads` (see Threads); a client that does not see it shows no thread controls. `ready` never lists thread rows in `channels`. `thread_follows` means the server understands `thread_follow`, sends `thread_follow_update` and lists the viewer's followed threads in `ready.threads`; a client that does not see it shows no Follow control and no followed threads. It is only ever `true` together with `threads`. `sidebar_pins` means the server understands `sidebar_pin`, sends `sidebar_pins_update` and carries the viewer's pins as `ready.sidebar_pins`; a client that does not see it shows no Pin control. `soundboard` means the server supports voice soundboard clips (`GET /api/v1/soundboard` and friends, `soundboard_play`, `soundboard_update` and `soundboard_played`); a client that does not see it shows no soundboard controls. `link_previews` means the server builds link cards: it sends `link_previews` on history messages and `message_link_previews` frames (see below). It is `false` while `link_previews.enabled` is off or the unfurl workers are not running, and a client that does not see it keeps fetching previews itself. `listening_activity` (WP 8.10a) means the server understands `listening_update`, carries a member's song as `listening` on `presence` and `presence_batch` and as `ready.listening`, and has member activity switched on right now; it follows the same admin switch as `game_activity` and is `false` while it is off. A client that does not see it sends no `listening_update` and shows no song. `game_activity` means the server understands `activity_update`, carries a member's game as `activity` on `presence` and `presence_batch` and as `ready.activities`, and has game activity switched on right now (WP 8.3e-2: an admin can turn it off, and the flag is then `false`, like `threads` tracking whether threads are available); a client that does not see it sends no `activity_update` and shows no game. The runtime switch is [`game_activity_policy`](#game_activity_policy-server---client-broadcast).
 These fields describe the retry window and the restore floor of retry-safe
 `chat_send` (see `client_message_id`).
 
@@ -2726,6 +2726,34 @@ reason `emoji_update` is, and, like the emoji, **not** in the `ready` payload:
 clients load the set once over `GET /api/v1/stickers` and keep it fresh from this
 event.
 
+### soundboard_update (Server -> Client, broadcast)
+
+Sent to every connected client after a voice soundboard clip is uploaded,
+updated or deleted through `/api/v1/soundboard`. Like `sticker_update` it
+carries the **whole** set so a client replaces its cache wholesale.
+
+```json
+{
+  "seq": 76,
+  "type": "soundboard_update",
+  "payload": {
+    "sounds": [
+      {
+        "id": 4,
+        "name": "Airhorn",
+        "emoji": "📣",
+        "volume": 85,
+        "duration_ms": 1400,
+        "url": "/api/v1/soundboard/4/audio"
+      }
+    ]
+  }
+}
+```
+
+`sounds` is always an array (`[]` when empty), ordered by name ignoring case.
+`url` is a server-relative path that requires the session token (see api.md).
+
 ### emoji_update (Server -> Client, broadcast)
 
 Sent to every connected client after a custom emoji is uploaded or deleted
@@ -3744,6 +3772,42 @@ member who is not in its media room, never lights a member whose microphone
 is muted, and drops what a member reported when that member leaves, mutes or
 rejoins.
 
+### soundboard_play (Client -> Server)
+
+Plays a voice soundboard clip to everyone currently seated in the caller's
+voice channel.
+
+```json
+{ "type": "soundboard_play", "id": "sb-1", "payload": { "sound_id": 4 } }
+```
+
+`sound_id` must be a positive integer. There is no click cooldown. The caller
+must be seated in a non-AFK voice channel, not timed out, not server-muted
+(`SERVER_MUTED`) or server-deafened (`SERVER_DEAFENED`), and hold `SPEAK_VOICE`
+(`FORBIDDEN`). Local self-mute IS allowed. If the clip does not exist or was
+deleted, the server answers `SOUNDBOARD_NOT_FOUND`.
+
+### soundboard_played (Server -> Client, broadcast to voice channel)
+
+Unsequenced pub/sub frame delivered to everyone currently seated in the sender's
+voice channel, **including the sender**.
+
+```json
+{
+  "type": "soundboard_played",
+  "payload": {
+    "channel_id": 12,
+    "user_id": 1,
+    "sound_id": 4,
+    "name": "Airhorn",
+    "emoji": "📣",
+    "volume": 85,
+    "duration_ms": 1400,
+    "url": "/api/v1/soundboard/4/audio"
+  }
+}
+```
+
 ### voice_e2ee_offer (Client -> Server)
 
 The key holder wraps the room key for a specific participant:
@@ -4218,6 +4282,7 @@ The full list is `error_codes.ws` of `protocol/schema.json`, generated into the
 | `FORBIDDEN`                | Missing required permission                                                                                                                                                                                                                   |
 | `NOT_KEY_HOLDER`           | `voice_e2ee_offer` sent by a participant who is not the channel's key holder                                                                                                                                                                  |
 | `STICKER_NOT_FOUND`        | A `chat_send` named a sticker that does not exist or was deleted. Nothing was stored. Refines `NOT_FOUND`.                                                                                                                                    |
+| `SOUNDBOARD_NOT_FOUND`     | A `soundboard_play` named a clip that does not exist or was deleted. Refines `NOT_FOUND`.                                                                                                                                                     |
 | `THREAD_EXISTS`            | The message already has a thread; the error carries `thread_id`                                                                                                                                                                               |
 | `THREAD_LOCKED`            | The thread is locked; only a moderator may post in it or change it                                                                                                                                                                            |
 | `GAME_ACTIVITY_DISABLED`   | `activity_update` or `listening_update` set a game or a song while an admin has member activity switched off for the server; a clear is never refused (WP 8.3e-2, 8.10a)                                                                      |
@@ -4371,7 +4436,7 @@ from which the Go and TypeScript constant files are generated
 (`make protocol-generate` / verified in CI by `make protocol-verify`). The
 tables below add per-type behavioral notes.
 
-### Client -> Server (42 types)
+### Client -> Server (45 types)
 
 | Type                  | Rate Limit                                                  | Notes                                                           |
 | --------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -4414,12 +4479,13 @@ tables below add per-type behavioral notes.
 | `voice_e2ee_offer`    | 64/sec outer, 5/sec per target                              | Wrapped room key to target (budgeted per key rotation)          |
 | `voice_watch`         | 10/5sec                                                     | Must be in voice; screen shares watched, max 16 ids             |
 | `voice_speak`         | 40/5sec (silently dropped)                                  | Own speaking ring; dropped outside a voice channel              |
+| `soundboard_play`     | None                                                        | Play clip in current voice channel; self-mute allowed           |
 | `call_ring`           | 1/3sec                                                      | DM participants only; fans out as `call_incoming`               |
 | `call_decline`        | 1/3sec                                                      | DM participants only; fans out as `call_declined`               |
 | `chat_command`        | 5/sec                                                       | Plugin slash command; max 64 args; broadcast gated by `CanPost` |
 | `ping`                | 2/sec (silently dropped)                                    | Heartbeat                                                       |
 
-### Server -> Client (69 types)
+### Server -> Client (75 types)
 
 | Type                    | Has seq? | Delivery                                                                                               |
 | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
@@ -4468,6 +4534,7 @@ tables below add per-type behavioral notes.
 | `roles_update`          | Yes      | All clients (full role list)                                                                           |
 | `emoji_update`          | Yes      | All clients (full custom-emoji set)                                                                    |
 | `sticker_update`        | Yes      | All clients (full custom-sticker set)                                                                  |
+| `soundboard_update`     | Yes      | All clients (full voice soundboard clip set)                                                           |
 | `upload_policy`         | No       | All clients (both upload file-type lists)                                                              |
 | `game_activity_policy`  | No       | All clients (the game activity switch)                                                                 |
 | `video_bitrate_cap`     | No       | All clients (the video upload cap per person)                                                          |
@@ -4481,6 +4548,7 @@ tables below add per-type behavioral notes.
 | `voice_e2ee_offer`      | No       | Direct to target participant                                                                           |
 | `voice_watching`        | No       | Voice channel (excl. sender)                                                                           |
 | `voice_speaking`        | No       | Voice channel (excl. sender)                                                                           |
+| `soundboard_played`     | No       | Voice channel (incl. sender)                                                                           |
 | `server_restart`        | Yes      | All clients                                                                                            |
 | `mod_queue`             | No       | Connected `MODERATE_MEMBERS`/`ADMINISTRATOR` holders only                                              |
 | `mod_action`            | No       | Direct to the live target only                                                                         |

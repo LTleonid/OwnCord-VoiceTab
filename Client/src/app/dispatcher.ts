@@ -31,6 +31,7 @@ import {
   applyReadyChannels,
   applyReadyEmoji,
   applyReadyStickers,
+  applyReadySoundboard,
   handleMarkUnreadError,
   applyReadyReadPointer,
   resetChannelActivity,
@@ -169,6 +170,7 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
         applyReadyDmRequests(api);
         applyReadyBlocks(api, "resume");
         applyReadyStickers(api);
+        applyReadySoundboard(api);
       }
     }),
   );
@@ -191,7 +193,6 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
       publishReadyIdentity(api, payload);
       const readyActive = applyReadyActiveChannel(payload);
       applyReadyMessageResync(api, clock);
-      const dmPayloads = payload.dm_channels ?? [];
       applyReadyDms(payload);
       // After the roster and the DM list: the games ride on both.
       applyReadyGameActivities(payload);
@@ -200,6 +201,7 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
       applyReadyDmRequests(api);
       applyReadyEmoji(api);
       applyReadyStickers(api);
+      applyReadySoundboard(api, payload);
       applyReadySafety(api, payload);
       applyReadyMemberTimeouts(payload);
       // If a planned restart took us out of a voice channel, put us
@@ -212,7 +214,7 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
         channels: payload.channels.length,
         members: payload.members.length,
         voiceStates: payload.voice_states.length,
-        dmChannels: dmPayloads.length,
+        dmChannels: (payload.dm_channels ?? []).length,
       });
     }),
   );
@@ -228,8 +230,7 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
   // of connection state; forget it rather than restore against the next.
   unsubs.push(ws.onStateChange(forgetPendingMarkUnread));
   // The capabilities and the seen/pending state belong to this session.
-  unsubs.push(resetServerCapabilities, resetReadPointerState);
-  unsubs.push(resetChannelActivity);
+  unsubs.push(resetServerCapabilities, resetReadPointerState, resetChannelActivity);
 
   // ── Server Events ─────────────────────────────────────
 
@@ -251,11 +252,7 @@ export function wireDispatcher(ws: WsClient, api?: DispatchApi): DispatcherClean
 
   unsubs.push(
     on(S.ERROR, (payload, id) => {
-      log.error("Server error", {
-        code: payload.code,
-        message: payload.message,
-        id,
-      });
+      log.error("Server error", { code: payload.code, message: payload.message, id });
       // An ordered chain with early returns, and the order is behavior:
       // connection (BANNED, SESSION_REPLACED) -> pending send/reaction ->
       // the voice-join rollback, which deliberately runs before every

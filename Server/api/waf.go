@@ -121,6 +121,9 @@ func wafInlineEngine(paranoiaLevel int) (coraza.WAF, error) {
 				# the headers and the route's per-IP limiter still apply.
 				SecRule REQUEST_METHOD "@streq POST" "id:900012,phase:1,pass,nolog,chain"
 					SecRule REQUEST_URI "@rx ^/api(/v1)?/webhooks/[0-9]+/[^/?]+([?]|$)" "ctl:requestBodyAccess=Off"
+
+				# Soundboard uploads accept audio up to upload.max_size_mb.
+				SecRule REQUEST_URI "@beginsWith /api/v1/soundboard" "id:900013,phase:1,pass,nolog,ctl:requestBodyAccess=Off"
 			`, wafRequestBodyLimit, paranoiaLevel)),
 	)
 }

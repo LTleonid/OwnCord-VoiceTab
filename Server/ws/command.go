@@ -302,3 +302,12 @@ type CallDeclineCmd struct {
 
 func (c CallDeclineCmd) Type() string  { return MsgTypeCallDecline }
 func (c CallDeclineCmd) UserID() int64 { return c.userID }
+
+// SoundboardPlayCmd triggers a soundboard clip in the sender's current voice channel.
+type SoundboardPlayCmd struct {
+	userID  int64
+	SoundID int64
+}
+
+func (c SoundboardPlayCmd) Type() string  { return MsgTypeSoundboardPlay }
+func (c SoundboardPlayCmd) UserID() int64 { return c.userID }

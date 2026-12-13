@@ -252,3 +252,8 @@ export interface VoiceModMovePayload {
 export interface VoiceModKickPayload {
   readonly user_id: number;
 }
+
+/** Client -> Server: play a soundboard clip in the caller's current voice channel. */
+export interface SoundboardPlayPayload {
+  readonly sound_id: number;
+}

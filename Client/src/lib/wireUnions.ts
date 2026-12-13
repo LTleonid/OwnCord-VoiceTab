@@ -67,6 +67,7 @@ import type {
   PollVotePayload,
   PresenceUpdatePayload,
   ReactionAddPayload,
+  SoundboardPlayPayload,
   ReactionRemovePayload,
   ReadStatePayload,
   TypingStartPayload,
@@ -97,6 +98,8 @@ import type {
   PresenceBatchPayload,
   RolesUpdatePayload,
   ServerRestartPayload,
+  SoundboardPlayedPayload,
+  SoundboardUpdatePayload,
   StickerUpdatePayload,
   UploadPolicyPayload,
   UserUpdatePayload,
@@ -170,6 +173,8 @@ export type ServerMessage =
   | (WsEnvelope<RolesUpdatePayload> & { readonly type: "roles_update" })
   | (WsEnvelope<EmojiUpdatePayload> & { readonly type: "emoji_update" })
   | (WsEnvelope<StickerUpdatePayload> & { readonly type: "sticker_update" })
+  | (WsEnvelope<SoundboardUpdatePayload> & { readonly type: "soundboard_update" })
+  | (WsEnvelope<SoundboardPlayedPayload> & { readonly type: "soundboard_played" })
   | (WsEnvelope<UploadPolicyPayload> & { readonly type: "upload_policy" })
   | (WsEnvelope<GameActivityPolicyPayload> & { readonly type: "game_activity_policy" })
   | (WsEnvelope<VideoBitrateCapPayload> & { readonly type: "video_bitrate_cap" })
@@ -226,6 +231,7 @@ export type ClientMessage =
   | (WsEnvelope<VoiceModMovePayload> & { readonly type: "voice_mod_move" })
   | (WsEnvelope<VoiceModKickPayload> & { readonly type: "voice_mod_kick" })
   | (WsEnvelope<VoiceStatusSetPayload> & { readonly type: "voice_status_set" })
+  | (WsEnvelope<SoundboardPlayPayload> & { readonly type: "soundboard_play" })
   | (WsEnvelope<Record<string, never>> & { readonly type: "voice_token_refresh" })
   | (WsEnvelope<{
       public_key: string;

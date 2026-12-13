@@ -48,6 +48,7 @@ vi.mock("../../stores/voice.store", () => ({
   setListenOnly: vi.fn(),
   setShareDenied: vi.fn(),
   setCameraDenied: vi.fn(),
+  setSpeakDenied: vi.fn(),
   bumpLocalCameraRev: vi.fn(),
 }));
 vi.mock("../../lib/prefs/preferences", () => ({
@@ -113,6 +114,7 @@ import {
   setListenOnly,
   setShareDenied,
   setCameraDenied,
+  setSpeakDenied,
   bumpLocalCameraRev,
 } from "../../stores/voice.store";
 import { savePref } from "../../lib/prefs/preferences";
@@ -319,6 +321,15 @@ describe("syncPublishGrants", () => {
     expect(setCameraDenied).toHaveBeenLastCalledWith(true);
     syncPublishGrants(fakeRoom({ canPublish: true, canPublishSources: [1, 3] }));
     expect(setCameraDenied).toHaveBeenLastCalledWith(false);
+  });
+
+  it("marks speak denied only when the grant leaves microphone out", () => {
+    syncPublishGrants(fakeRoom());
+    expect(setSpeakDenied).toHaveBeenLastCalledWith(false);
+    syncPublishGrants(fakeRoom({ canPublish: true, canPublishSources: [1, 3] }));
+    expect(setSpeakDenied).toHaveBeenLastCalledWith(true);
+    syncPublishGrants(fakeRoom({ canPublish: true, canPublishSources: [2] }));
+    expect(setSpeakDenied).toHaveBeenLastCalledWith(false);
   });
 });
 

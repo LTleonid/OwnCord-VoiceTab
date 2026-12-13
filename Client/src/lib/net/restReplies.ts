@@ -32,6 +32,7 @@ import type {
   RegisterResponse,
   SearchResponse,
   ServerInfoResponse,
+  SoundboardSoundResponse,
   StickerResponse,
   ThreadInfo,
   ThreadListResponse,
@@ -123,6 +124,7 @@ export interface RestReplyShapes {
   EmojiResponse: EmojiResponse;
   EmojiResponseList: EmojiResponse[];
   StickerResponseList: StickerResponse[];
+  SoundboardList: SoundboardSoundResponse[];
   ChannelResponse: ChannelResponse;
   ChannelCategory: ChannelCategory;
   ChannelCategoryList: readonly ChannelCategory[];

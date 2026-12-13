@@ -19,6 +19,16 @@ import {
   viewMenuRow,
 } from "../../helpers/videoGridHarness";
 import { clearHost, hostAndroidApp } from "../../helpers/androidHost";
+import {
+  clearSoundboard,
+  setSoundboardPlaying,
+  setSoundboardSupported,
+  soundboardStore,
+} from "../../../src/stores/soundboard.store";
+import {
+  getUserSoundboardMute,
+  setUserSoundboardMute,
+} from "../../../src/lib/voice/audioVolumePrefs";
 
 vi.mock("@lib/ui/toast", () => mocks.uiToastMock());
 vi.mock("../../../src/features/voice/livekitSession", () => mocks.voiceLivekitSessionMock());
@@ -75,7 +85,7 @@ describe("VideoGrid", () => {
         [...bar()!.querySelectorAll<HTMLElement>("[data-call-control]")].map(
           (b) => b.dataset["callControl"],
         ),
-      ).toEqual(["mute", "deafen", "camera", "share", "music", "views", "leave"]);
+      ).toEqual(["mute", "deafen", "camera", "share", "music", "soundboard", "views", "leave"]);
 
       grid.addStream(2, "Otto", fakeStream(), makeTileConfig({ audioUserId: 2 }));
       grid.addStream(3, "Sam", fakeStream(), makeTileConfig({ audioUserId: 3 }));
@@ -116,7 +126,17 @@ describe("VideoGrid", () => {
         [...bar()!.querySelectorAll<HTMLElement>("[data-call-control]")].map(
           (b) => b.dataset["callControl"],
         ),
-      ).toEqual(["mute", "deafen", "camera", "camera-device", "share", "music", "views", "leave"]);
+      ).toEqual([
+        "mute",
+        "deafen",
+        "camera",
+        "camera-device",
+        "share",
+        "music",
+        "soundboard",
+        "views",
+        "leave",
+      ]);
 
       const pick = barButton("camera-device");
       expect(pick.getAttribute("aria-label")).toBe("Choose camera");
@@ -660,6 +680,7 @@ describe("VideoGrid", () => {
         "profile",
         "message",
         "local-mute",
+        "soundboard-mute",
         "focus",
         "fullscreen",
         "popout",
@@ -679,6 +700,7 @@ describe("VideoGrid", () => {
 
       expect(actions()).toEqual([
         "local-mute",
+        "soundboard-mute",
         "focus",
         "fullscreen",
         "popout",
@@ -774,6 +796,7 @@ describe("VideoGrid", () => {
         await openMenu(OTTO);
         expect(actions()).toEqual([
           "local-mute",
+          "soundboard-mute",
           "focus",
           "fullscreen",
           ...ARRANGE,
@@ -1281,6 +1304,97 @@ describe("VideoGrid", () => {
       expect(cell()).toBeNull();
       vi.advanceTimersByTime(3000);
       expect(onStreamRemoved).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("soundboard call bar, tile badges, and Mute Soundboard", () => {
+    const bar = () => container.querySelector<HTMLElement>(":scope .video-grid__controls");
+    const sbControls = () => ({
+      onMuteToggle: vi.fn(),
+      onDeafenToggle: vi.fn(),
+      onLeave: vi.fn(),
+      onCameraToggle: vi.fn(),
+    });
+
+    beforeEach(() => {
+      localStorage.clear();
+      clearSoundboard();
+      soundboardStore.flush();
+    });
+
+    afterEach(() => {
+      document.querySelector(".video-tile-menu")?.remove();
+      mockSetUserLocalMute.mockReset();
+      mockSetUserVolume.mockReset();
+    });
+
+    it("gates the call bar soundboard button by server capability and state while allowing self-mute", () => {
+      grid.setCallbacks({ callControls: sbControls() });
+      grid.setExitVisible(true);
+      const sbBtn = () =>
+        bar()!.querySelector<HTMLButtonElement>("[data-call-control='soundboard']")!;
+
+      expect(sbBtn().hidden).toBe(true);
+      setSoundboardSupported(true);
+      soundboardStore.flush();
+      expect(sbBtn().hidden).toBe(false);
+
+      grid.setCallState({ muted: true, deafened: false, listenOnly: false });
+      expect(sbBtn().disabled).toBe(false);
+
+      grid.setCallState({ muted: false, deafened: true, listenOnly: false });
+      expect(sbBtn().disabled).toBe(true);
+      expect(sbBtn().title).toBe("You can't play soundboard clips while deafened");
+
+      grid.setCallState({ muted: false, deafened: false, listenOnly: false, speakDenied: true });
+      expect(sbBtn().disabled).toBe(true);
+      expect(sbBtn().title).toBe("You don't have permission to speak in this channel");
+
+      grid.setCallState({ muted: false, deafened: false, listenOnly: false, afkLocked: true });
+      expect(sbBtn().disabled).toBe(true);
+      expect(sbBtn().title).toBe("You can't play soundboard clips in the AFK channel");
+    });
+
+    it("renders live tile-soundboard-playing badge and toggles per-user Mute Soundboard in tileMenu", async () => {
+      grid.addStream(2, "Otto", fakeStream(), makeTileConfig({ isSelf: false, audioUserId: 2 }));
+      setSoundboardPlaying(2, { soundId: 5, name: "Airhorn", emoji: "📣" });
+      soundboardStore.flush();
+
+      const badge = () =>
+        container.querySelector<HTMLElement>(
+          ".video-cell[data-user-id='2'] [data-testid='tile-soundboard-playing']",
+        );
+      expect(badge()?.textContent).toBe("📣");
+      expect(badge()?.title).toBe("Playing Airhorn");
+
+      setSoundboardPlaying(2, null);
+      soundboardStore.flush();
+      expect(badge()).toBeNull();
+
+      // Open remote tile context menu and toggle Mute Soundboard.
+      setUserSoundboardMute(2, false);
+      container.querySelector<HTMLElement>(".video-cell[data-user-id='2']")!.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          clientX: 20,
+          clientY: 20,
+        }),
+      );
+      await vi.dynamicImportSettled();
+      const row = document.querySelector<HTMLElement>(
+        ".video-tile-menu [data-action='soundboard-mute']",
+      )!;
+      expect(row).not.toBeNull();
+      expect(row.getAttribute("role")).toBe("menuitemcheckbox");
+      expect(row.getAttribute("aria-checked")).toBe("false");
+      mockSetUserLocalMute.mockClear();
+      mockSetUserVolume.mockClear();
+      row.click();
+      expect(getUserSoundboardMute(2)).toBe(true);
+      expect(row.getAttribute("aria-checked")).toBe("true");
+      expect(mockSetUserLocalMute).not.toHaveBeenCalled();
+      expect(mockSetUserVolume).not.toHaveBeenCalled();
     });
   });
 });

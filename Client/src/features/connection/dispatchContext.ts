@@ -32,6 +32,7 @@ export type DispatchApi = Pick<ApiClient, "listBlocks"> &
       | "getConfig"
       | "listEmoji"
       | "listStickers"
+      | "listSoundboard"
       | "getMessages"
       | "getMessagesAround"
       | "listDmRequests"

@@ -19,7 +19,7 @@ import { registerSessionReset } from "@lib/net/sessionRegistry";
 import { noteJoinSucceeded } from "@lib/voice/joinBackoff";
 import { setVoiceDeafened, setVoiceInSession } from "@lib/voice/voiceDeafened";
 import type { VoiceState, PeerVerification, VoiceStatus } from "./voiceModel";
-import { createVoiceState } from "./voiceModel";
+import { createVoiceState, withDeniedFlag } from "./voiceModel";
 import { cancelPttClose, schedulePttClose } from "./voicePttClose";
 import { saveSelfVoicePrefs, loadSelfVoicePrefs } from "./voiceSelfPrefs";
 import {
@@ -337,15 +337,13 @@ export function bumpLocalShareRev(): void {
 }
 
 export function setShareDenied(denied: boolean): void {
-  voiceStore.setState((prev) =>
-    (prev.shareDenied === true) === denied ? prev : { ...prev, shareDenied: denied },
-  );
+  voiceStore.setState((p) => withDeniedFlag(p, "shareDenied", denied));
 }
-
 export function setCameraDenied(denied: boolean): void {
-  voiceStore.setState((prev) =>
-    (prev.cameraDenied === true) === denied ? prev : { ...prev, cameraDenied: denied },
-  );
+  voiceStore.setState((p) => withDeniedFlag(p, "cameraDenied", denied));
+}
+export function setSpeakDenied(denied: boolean): void {
+  voiceStore.setState((p) => withDeniedFlag(p, "speakDenied", denied));
 }
 
 /** Set listen-only mode (mic permission denied or no mic found). */

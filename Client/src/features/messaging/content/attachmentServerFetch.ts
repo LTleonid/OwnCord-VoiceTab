@@ -32,6 +32,9 @@ const SAFE_MIME_TYPES = new Set([
   "audio/mpeg",
   "audio/ogg",
   "audio/wav",
+  "audio/webm",
+  "audio/x-wav",
+  "audio/wave",
   "application/pdf",
 ]);
 
@@ -129,6 +132,7 @@ const TOKEN_BEARING_ROUTES = [
   "/api/v1/files/",
   "/api/v1/emoji/",
   "/api/v1/stickers/",
+  "/api/v1/soundboard/",
   "/api/v1/link-previews/images/",
 ];
 
@@ -188,6 +192,7 @@ const SUFFIXABLE_MEDIA_PATHS: readonly RegExp[] = [
   /^\/api\/v1\/files\/[^/.]+(?:\/thumb)?$/,
   /^\/api\/v1\/emoji\/[^/.]+\/image$/,
   /^\/api\/v1\/stickers\/[^/.]+\/image$/,
+  /^\/api\/v1\/soundboard\/[^/.]+\/audio$/,
   /^\/api\/v1\/link-previews\/images\/[^/.]+$/,
 ];
 

@@ -333,6 +333,12 @@ export class LiveKitSession extends SessionReconnect {
     this._music?.stop();
   }
 
+  /** Play a soundboard clip in the active voice channel. */
+  sendSoundboardPlay(soundId: number): boolean {
+    if (this.ws === null || this.ws.getState() !== "connected") return false;
+    return this.ws.send({ type: "soundboard_play", payload: { sound_id: soundId } }) !== "";
+  }
+
   /** Stays on the facade: past leaveVoice(false) it only clears the session's
    *  own configuration fields, which the room lifecycle does not own. */
   cleanupAll(): void {

@@ -62,6 +62,8 @@ export const ServerMessageType = {
   ROLES_UPDATE: "roles_update",
   EMOJI_UPDATE: "emoji_update",
   STICKER_UPDATE: "sticker_update",
+  SOUNDBOARD_UPDATE: "soundboard_update",
+  SOUNDBOARD_PLAYED: "soundboard_played",
   UPLOAD_POLICY: "upload_policy", // the upload file-type lists after the owner saves them in the admin panel
   GAME_ACTIVITY_POLICY: "game_activity_policy", // WP 8.3e-2: whether game activity is shown on this server, unsequenced, after an admin saves the switch; auth_ok carries it on every connect and resume
   VIDEO_BITRATE_CAP: "video_bitrate_cap", // the per-person video upload cap in bits/s (0 = none), unsequenced, after an admin saves it; auth_ok carries it on every connect and resume
@@ -142,6 +144,7 @@ export const ClientMessageType = {
   CALL_RING: "call_ring",
   CALL_DECLINE: "call_decline",
   CHAT_COMMAND: "chat_command", // plugin slash-command dispatch (Phase C)
+  SOUNDBOARD_PLAY: "soundboard_play",
 } as const;
 
 export type ClientMessageTypeValue = (typeof ClientMessageType)[keyof typeof ClientMessageType];
@@ -332,6 +335,9 @@ export const WsErrorCode = {
   // deleted. Nothing was stored, and the client refreshes its picker from
   // sticker_update.
   STICKER_NOT_FOUND: "STICKER_NOT_FOUND",
+  // Refines NOT_FOUND: a soundboard_play named a clip that does not exist or
+  // was deleted.
+  SOUNDBOARD_NOT_FOUND: "SOUNDBOARD_NOT_FOUND",
   // The WS twin of REST's 409 ALREADY_DELETED: the same "already in the
   // requested end state" refusal, so a client sees one code for the state
   // rather than FORBIDDEN over WS and ALREADY_DELETED over REST (F23).

@@ -16,8 +16,17 @@ import base from "../../stryker.config.mjs";
 // first into the lightest shard. The workflow reads the shard names from
 // this object, so adding a shard here adds a matrix job.
 export const shards = {
-  "livekit-1": ["src/features/voice/videoGrid/packLayout.ts", "src/features/voice/rejoinHold.ts"],
-  "livekit-2": ["src/lib/prefs/serverRailLayout.ts"],
+  "livekit-1": [
+    "src/features/voice/videoGrid/packLayout.ts",
+    "src/features/voice/rejoinHold.ts",
+    "src/features/voice/SoundboardPicker.ts",
+    "src/features/voice/soundboardControl.ts",
+  ],
+  "livekit-2": [
+    "src/lib/prefs/serverRailLayout.ts",
+    "src/features/voice/soundboardPlayer.ts",
+    "src/features/voice/soundboardRecent.ts",
+  ],
   "livekit-3": [
     "src/features/voice/cameraSwitch.ts",
     "src/features/voice/e2eeWorker.ts",
@@ -844,6 +853,7 @@ export const shards = {
     "src/features/voice/widget/liveShare.ts",
     "src/features/voice/widget/moderationText.ts",
     "src/features/voice/widget/statsHost.ts",
+    "src/features/voice/widget/noiseButton.ts",
     "src/lib/ui/deckMode.ts",
     "src/lib/ui/deckPlacement.ts",
   ],
@@ -884,6 +894,7 @@ export const shards = {
     "src/stores/dmModel.ts",
     "src/stores/messages.store.ts",
     "src/stores/stickers.store.ts",
+    "src/stores/soundboard.store.ts",
     "src/stores/voiceListening.ts",
   ],
   "stores-5": [

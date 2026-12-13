@@ -653,3 +653,10 @@
 .vw-listening__stop:hover {
   background: var(--bg-hover);
 }
+.vw-soundboard-panel:not(.visible) {
+  display: none;
+}
+.vw-soundboard-panel.vw-pop {
+  position: fixed;
+  z-index: 200;
+}

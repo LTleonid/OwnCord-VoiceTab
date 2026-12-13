@@ -384,7 +384,7 @@ describe("VoiceWidget connection panel (Option C)", () => {
 
     // Mute and deafen moved to the user panel (WP 1D-1).
     // Camera, screen share, Share music and Disconnect.
-    expect(container.querySelectorAll(".vw-controls button")).toHaveLength(4);
+    expect(container.querySelectorAll(".vw-controls button:not([hidden])")).toHaveLength(4);
     const shareBtn = container.querySelector('[aria-label="Screenshare"]')!;
     expect(shareBtn.getAttribute("aria-pressed")).toBe("true");
     expect(shareBtn.classList.contains("active-ctrl")).toBe(true);

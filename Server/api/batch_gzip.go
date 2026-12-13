@@ -22,6 +22,7 @@ const (
 var batchGzipRoutes = map[string]batchGzipScope{
 	"/api/v1/emoji/":                                    batchGzipServer,
 	"/api/v1/stickers/":                                 batchGzipServer,
+	"/api/v1/soundboard/":                               batchGzipServer,
 	"/api/v1/channels/{id}/messages":                    batchGzipChannel,
 	"/api/v1/channels/{id}/messages/around/{messageId}": batchGzipChannel,
 	"/api/v1/channels/{id}/pins":                        batchGzipChannel,

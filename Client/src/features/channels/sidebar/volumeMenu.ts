@@ -17,7 +17,9 @@ import {
   setMusicMuted,
   getMusicMuted,
 } from "../../voice/livekitSession";
+import { authStore } from "@stores/auth.store";
 import { voiceStore } from "@stores/voice.store";
+import { getUserSoundboardMute, setUserSoundboardMute } from "@lib/voice/audioVolumePrefs";
 import { voiceText as t } from "../../../i18n/voice";
 import { shellText } from "../../../i18n/shell";
 
@@ -161,6 +163,11 @@ function buildVolumeMenu(
   const mute = createLocalMuteItem(userId, showFullVolume, "volume-x");
   menu.appendChild(mute.item);
 
+  const selfId = authStore.getState().user?.id ?? null;
+  if (selfId === null || userId !== selfId) {
+    menu.appendChild(createSoundboardMuteItem(userId).item);
+  }
+
   if (listen !== undefined) appendListenItem(menu, listen, closeMenu);
   if (voiceStore.getState().musicSharers?.has(userId) === true) appendMusicSection(menu, userId);
 
@@ -226,41 +233,18 @@ function appendMusicSection(menu: HTMLElement, userId: number): void {
     },
     `${level}%`,
   );
-  slider.addEventListener("input", () => {
-    const val = Number(slider.value);
-    setText(valLabel, `${val}%`);
-    setMenuItemLabel(label, t("music.volume", { percent: val }));
-    slider.setAttribute("aria-label", t("music.volume", { percent: val }));
-    setMusicVolume(userId, val);
-    sync();
-  });
-  appendChildren(row, slider, valLabel);
-  menu.appendChild(row);
-
-  const mute = createMenuItem(t("music.mute"), "context-menu-item", { icon: "volume-x" });
-  mute.setAttribute("role", "menuitemcheckbox");
-  mute.setAttribute("data-action", "music-mute");
-  mute.style.display = "flex";
-  mute.style.alignItems = "center";
-  const check = createElement("span", {
-    "aria-hidden": "true",
-    style: "margin-left:auto;display:inline-flex",
-  });
-  check.appendChild(createIcon("check", 14));
-  mute.appendChild(check);
   // A level of 0 reads as muted, as the voice rows do; unchecking it
   // brings the music back at 100%.
   const isSilenced = (): boolean => getMusicMuted(userId) || getMusicVolume(userId) === 0;
-  function sync(): void {
-    const muted = isSilenced();
-    mute.setAttribute("aria-checked", String(muted));
-    check.style.visibility = muted ? "visible" : "hidden";
-  }
-  sync();
-  mute.addEventListener("click", () => {
-    if (!isSilenced()) {
-      setMusicMuted(userId, true);
-    } else {
+  const musicMute = createCheckboxMuteItem(
+    t("music.mute"),
+    "music-mute",
+    isSilenced,
+    () => {
+      if (!isSilenced()) {
+        setMusicMuted(userId, true);
+        return;
+      }
       setMusicMuted(userId, false);
       if (getMusicVolume(userId) === 0) {
         setMusicVolume(userId, 100);
@@ -269,10 +253,64 @@ function appendMusicSection(menu: HTMLElement, userId: number): void {
         setMenuItemLabel(label, t("music.volume", { percent: 100 }));
         slider.setAttribute("aria-label", t("music.volume", { percent: 100 }));
       }
-    }
+    },
+    "volume-x",
+  );
+  slider.addEventListener("input", () => {
+    const val = Number(slider.value);
+    setText(valLabel, `${val}%`);
+    setMenuItemLabel(label, t("music.volume", { percent: val }));
+    slider.setAttribute("aria-label", t("music.volume", { percent: val }));
+    setMusicVolume(userId, val);
+    musicMute.sync();
+  });
+  appendChildren(row, slider, valLabel);
+  menu.append(row, musicMute.item);
+}
+
+function createCheckboxMuteItem(
+  label: string,
+  action: string,
+  isChecked: () => boolean,
+  onToggle: () => void,
+  icon?: IconName,
+): { readonly item: HTMLElement; readonly sync: () => void } {
+  const item = createMenuItem(label, "context-menu-item", icon === undefined ? {} : { icon });
+  item.setAttribute("role", "menuitemcheckbox");
+  item.setAttribute("data-action", action);
+  item.style.display = "flex";
+  item.style.alignItems = "center";
+  const check = createElement("span", {
+    "aria-hidden": "true",
+    style: "margin-left:auto;display:inline-flex",
+  });
+  check.appendChild(createIcon("check", 14));
+  item.appendChild(check);
+  const sync = (): void => {
+    const checked = isChecked();
+    item.setAttribute("aria-checked", String(checked));
+    check.style.visibility = checked ? "visible" : "hidden";
+  };
+  sync();
+  item.addEventListener("click", () => {
+    onToggle();
     sync();
   });
-  menu.appendChild(mute);
+  return { item, sync };
+}
+
+/** Per-user Mute Soundboard checkbox row; independent of voice volume/mic mute. */
+export function createSoundboardMuteItem(userId: number): {
+  readonly item: HTMLElement;
+  readonly sync: () => void;
+} {
+  return createCheckboxMuteItem(
+    t("volume.muteSoundboard"),
+    "soundboard-mute",
+    () => getUserSoundboardMute(userId),
+    () => setUserSoundboardMute(userId, !getUserSoundboardMute(userId)),
+    "volume-x",
+  );
 }
 
 /**
@@ -288,40 +326,23 @@ export function createLocalMuteItem(
   icon?: IconName,
 ): { readonly item: HTMLElement; readonly sync: () => void } {
   const isSilenced = (): boolean => getUserLocalMute(userId) || getUserVolume(userId) === 0;
-  const item = createMenuItem(
+  return createCheckboxMuteItem(
     t("volume.mute"),
-    "context-menu-item",
-    icon === undefined ? {} : { icon },
-  );
-  item.setAttribute("role", "menuitemcheckbox");
-  item.setAttribute("data-action", "local-mute");
-  item.style.display = "flex";
-  item.style.alignItems = "center";
-  const check = createElement("span", {
-    "aria-hidden": "true",
-    style: "margin-left:auto;display:inline-flex",
-  });
-  check.appendChild(createIcon("check", 14));
-  item.appendChild(check);
-  const sync = (): void => {
-    const muted = isSilenced();
-    item.setAttribute("aria-checked", String(muted));
-    check.style.visibility = muted ? "visible" : "hidden";
-  };
-  sync();
-  item.addEventListener("click", () => {
-    if (!isSilenced()) {
-      setUserLocalMute(userId, true);
-    } else {
+    "local-mute",
+    isSilenced,
+    () => {
+      if (!isSilenced()) {
+        setUserLocalMute(userId, true);
+        return;
+      }
       setUserLocalMute(userId, false);
       if (getUserVolume(userId) === 0) {
         setUserVolume(userId, 100);
         onRestoreFull();
       }
-    }
-    sync();
-  });
-  return { item, sync };
+    },
+    icon,
+  );
 }
 
 /** The moderation section, or why it is unavailable (a string, shown as
@@ -406,22 +427,24 @@ function appendModerationSection(
 
   const { onServerMute, onServerDeafen, onDisconnect } = mod;
   if (onServerMute !== undefined) {
+    const sm = mod.serverMuted === true;
     menu.appendChild(
       modItem(
-        mod.serverMuted === true ? t("volume.serverUnmute") : t("volume.serverMute"),
+        t(sm ? "volume.serverUnmute" : "volume.serverMute"),
         "server-mute",
-        mod.serverMuted === true ? "mic" : "mic-off",
-        () => onServerMute(mod.serverMuted !== true),
+        sm ? "mic" : "mic-off",
+        () => onServerMute(!sm),
       ),
     );
   }
   if (onServerDeafen !== undefined) {
+    const sd = mod.serverDeafened === true;
     menu.appendChild(
       modItem(
-        mod.serverDeafened === true ? t("volume.serverUndeafen") : t("volume.serverDeafen"),
+        t(sd ? "volume.serverUndeafen" : "volume.serverDeafen"),
         "server-deafen",
-        mod.serverDeafened === true ? "headphones" : "headphones-off",
-        () => onServerDeafen(mod.serverDeafened !== true),
+        sd ? "headphones" : "headphones-off",
+        () => onServerDeafen(!sd),
       ),
     );
   }

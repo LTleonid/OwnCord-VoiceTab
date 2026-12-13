@@ -55,6 +55,12 @@ import {
 import { authStore, clearAuth } from "../../src/stores/auth.store";
 import { emojiStore, setCustomEmoji } from "../../src/stores/emoji.store";
 import { stickersStore, setStickers } from "../../src/stores/stickers.store";
+import {
+  soundboardStore,
+  setSoundboardSounds,
+  setSoundboardSupported,
+  setSoundboardPlaying,
+} from "../../src/stores/soundboard.store";
 import { setServerHost } from "../../src/features/messaging/content/attachments";
 import { externalPartition } from "../../src/features/messaging/content/attachmentExternal";
 import { fetchMediaAsObjectUrl } from "../../src/features/messaging/content/attachmentMedia";
@@ -180,6 +186,7 @@ const COLLAPSED_KEY = "owncord:collapsed:a.example";
 
 let emojiRevBefore = 0;
 let stickerRevBefore = 0;
+let soundboardRevBefore = 0;
 let partitionBefore = "";
 const FILE_URL = "https://chat.example/api/v1/files/1";
 const LINK_URL = "https://news.example/story";
@@ -376,6 +383,34 @@ const PROBES: readonly Probe[] = [
       stickersStore.getState().stickers.length === 0 &&
       !stickersStore.getState().loaded &&
       stickersStore.getState().rev > stickerRevBefore,
+  },
+  {
+    name: "soundboard:store",
+    mutate: () => {
+      soundboardRevBefore = soundboardStore.getState().rev;
+      setSoundboardSupported(true);
+      setSoundboardSounds([
+        {
+          id: 1,
+          name: "Horn",
+          emoji: "📣",
+          volume: 100,
+          duration_ms: 800,
+          url: "/api/v1/soundboard/1/audio",
+        },
+      ]);
+      setSoundboardPlaying(7, { soundId: 1, name: "Horn", emoji: "📣" });
+    },
+    isInitial: () => {
+      const s = soundboardStore.getState();
+      return (
+        s.sounds.length === 0 &&
+        !s.loaded &&
+        !s.supported &&
+        s.playingByUser.size === 0 &&
+        s.rev > soundboardRevBefore
+      );
+    },
   },
   {
     // Before the cache probe, whose check sets the host again.
@@ -861,6 +896,8 @@ const EXEMPT: readonly string[] = [
   // Playing <audio> elements, not store state; features/voice-messages/player.test.ts
   // ("pauses every playing clip when the session ends") runs the reset.
   "voice-messages:player",
+  // Playing <audio> elements, not store state; tests/unit/soundboard-player.test.ts exercises the reset.
+  "soundboard:player",
   // A DOM sheet, not store state, and mounting one here starts unrelated
   // body-observer timers the timer-count probes read; bottomSheet.test.ts
   // ("closes from closeBottomSheet and from a session reset") runs the reset.

@@ -14,6 +14,11 @@ import { channelsStore, type ChannelsState } from "@stores/channels.store";
 import { followedThreadsStore, type FollowedThreadsView } from "@stores/followedThreads.store";
 import { membersStore, type Member, type MembersState } from "@stores/members.store";
 import { sidebarPinsStore, type SidebarPinsState } from "@stores/sidebarPins.store";
+import {
+  soundboardStore,
+  type PlayingSoundboardClip,
+  type SoundboardState,
+} from "@stores/soundboard.store";
 import { uiStore, type UiState } from "@stores/ui.store";
 import { voiceStore } from "@stores/voice.store";
 import { voiceSessionsStore, type VoiceSessionsState } from "@stores/voiceSessions.store";
@@ -31,16 +36,11 @@ const NO_VERIFICATIONS: ReadonlyMap<number, PeerVerification> = new Map();
  * Reads only its arguments; the optional voice fields an older
  * state lacks are defaulted here, as the row builders expect.
  */
-function projectVoiceInputs(
+function collectVoiceMembers(
   voice: VoiceState,
   members: MembersState,
-  auth: AuthState,
-  channels: ChannelsState,
-  ui: UiState,
-  safety: SafetyState,
-  localMute: object,
   sessions: VoiceSessionsState,
-): VoiceRowInputs {
+): Map<number, Member> {
   const voiceMembers = new Map<number, Member>();
   const addMember = (uid: number): void => {
     const member = members.members.get(uid);
@@ -51,27 +51,44 @@ function projectVoiceInputs(
   }
   // Whoever set a channel's status line names it in its tooltip.
   for (const s of sessions.values()) if (s.statusBy !== 0) addMember(s.statusBy);
+  return voiceMembers;
+}
+
+function movableVoiceChannels(channels: ChannelsState): number[] {
   const movable: number[] = [];
   for (const ch of channels.channels.values()) {
-    if (ch.type === "voice" && ch.canMoveVoice === true) {
-      movable.push(ch.id);
-    }
+    if (ch.type === "voice" && ch.canMoveVoice === true) movable.push(ch.id);
   }
+  return movable.toSorted((a, b) => a - b);
+}
+
+function projectVoiceInputs(
+  voice: VoiceState,
+  members: MembersState,
+  auth: AuthState,
+  channels: ChannelsState,
+  ui: UiState,
+  safety: SafetyState,
+  localMute: object,
+  sessions: VoiceSessionsState,
+  soundboardPlaying: ReadonlyMap<number, PlayingSoundboardClip>,
+): VoiceRowInputs {
   return {
     voiceUsers: voice.voiceUsers,
     currentChannelId: voice.currentChannelId,
     peerVerifications: voice.peerVerifications ?? NO_VERIFICATIONS,
     localSessionFingerprint: voice.localSessionFingerprint ?? null,
     localSafetyNumber: voice.localSafetyNumber ?? null,
-    voiceMembers,
+    voiceMembers: collectVoiceMembers(voice, members, sessions),
     selfId: auth.user?.id ?? null,
     connectionStatus: ui.connectionStatus,
     timeout: safety.timeout,
-    movable: movable.toSorted((a, b) => a - b),
+    movable: movableVoiceChannels(channels),
     localMute,
     sessions,
     ...(voice.musicSharers === undefined ? {} : { musicSharers: voice.musicSharers }),
     ...(voice.listeningTo == null ? {} : { listeningTo: voice.listeningTo }),
+    ...(soundboardPlaying.size === 0 ? {} : { soundboardPlaying }),
   };
 }
 
@@ -104,7 +121,8 @@ function sameCallInputs(a: VoiceRowInputs, b: VoiceRowInputs): boolean {
     a.connectionStatus !== b.connectionStatus ||
     a.timeout !== b.timeout ||
     a.localMute !== b.localMute ||
-    a.sessions !== b.sessions
+    a.sessions !== b.sessions ||
+    a.soundboardPlaying !== b.soundboardPlaying
   );
 }
 
@@ -143,9 +161,20 @@ function projectSidebarInputs(
   followed: FollowedThreadsView,
   sessions: VoiceSessionsState,
   pins: SidebarPinsState,
+  soundboard: SoundboardState,
 ): SidebarInputs {
   return {
-    voice: projectVoiceInputs(voice, members, auth, channels, ui, safety, localMute, sessions),
+    voice: projectVoiceInputs(
+      voice,
+      members,
+      auth,
+      channels,
+      ui,
+      safety,
+      localMute,
+      sessions,
+      soundboard.playingByUser,
+    ),
     list: {
       channels: channels.channels,
       activeChannelId: channels.activeChannelId,
@@ -230,6 +259,7 @@ export function selectSidebarInputs(
       followedThreadsStore,
       voiceSessionsStore,
       sidebarPinsStore,
+      soundboardStore,
     ],
     projectSidebarInputs,
     onChange,

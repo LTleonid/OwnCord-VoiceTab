@@ -36,6 +36,7 @@ var compressedRESTRoutes = map[string]string{
 	"GET /api/v1/dm-requests/":                                               "message request list",
 	"GET /api/v1/emoji/":                                                     "custom emoji list",
 	"GET /api/v1/stickers/":                                                  "sticker list",
+	"GET /api/v1/soundboard/":                                                "soundboard list",
 	"GET /api/v1/gif/search":                                                 "GIF search results",
 	"GET /api/v1/gif/trending":                                               "trending GIFs",
 	"GET /api/v1/gif/favorites":                                              "saved GIFs",

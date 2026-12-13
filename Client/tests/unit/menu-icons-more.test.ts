@@ -403,6 +403,7 @@ describe("video tile menu icons", () => {
       message: "message-square",
       "Mute stream": "volume-x",
       "local-mute": "volume-x",
+      "soundboard-mute": "volume-x",
       focus: "square-user",
       fullscreen: "maximize",
       popout: "external-link",

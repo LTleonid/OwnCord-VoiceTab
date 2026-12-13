@@ -7,6 +7,13 @@ import { createIcon, type IconName } from "@lib/icons";
 import { showToast } from "@lib/ui/toast";
 import { loadPref, savePref } from "@lib/prefs/preferences";
 import { voiceText } from "../../../i18n/voice";
+import { soundboardText } from "../../../i18n/soundboard";
+import { soundboardStore } from "@stores/soundboard.store";
+import {
+  closeGridSoundboardPopover,
+  syncGridSoundboardButton,
+  toggleGridSoundboardPopover,
+} from "../soundboardControl";
 import { canPublishScreen } from "@lib/hostOs";
 import { openPopoutWindow } from "../popout";
 import { createRouteSlot } from "../routeSlot";
@@ -55,7 +62,11 @@ export function createGridCallBar(st: GridState, api: GridApi) {
   const viewMenu = createGridViewMenu(st, api);
   // The bars draw again whenever the support probe settles.
   watchMusicSupport(redrawCallBars, st.gridListeners.signal);
+  st.gridListeners.addCleanup(
+    soundboardStore.subscribeSelector((s) => s.supported, redrawCallBars),
+  );
   st.gridListeners.addCleanup(() => {
+    closeGridSoundboardPopover();
     talkSlot.clear();
     fullscreenTalkSlot.clear();
     routeSlot.clear();
@@ -141,6 +152,16 @@ export function createGridCallBar(st: GridState, api: GridApi) {
         void toggleMusicShare();
       };
       bar.appendChild(callButton(voiceText("music.share"), "music", "music", onMusic));
+    }
+    {
+      const sbBtn = callButton(soundboardText("button.label"), "audio-lines", "soundboard", () => {
+        toggleGridSoundboardPopover({
+          anchor: sbBtn,
+          container: st.root ?? sbBtn.ownerDocument.body,
+          signal: st.gridListeners.signal,
+        });
+      });
+      bar.appendChild(sbBtn);
     }
     if (inCallView) {
       // A phone's view options: one round control instead of square toggles.
@@ -280,6 +301,8 @@ export function createGridCallBar(st: GridState, api: GridApi) {
     drawCameraControls(bar);
     drawShareControl(bar);
     drawMusicControl(bar);
+    const soundboard = bar.querySelector<HTMLButtonElement>("[data-call-control='soundboard']");
+    if (soundboard !== null) syncGridSoundboardButton(soundboard, st.callState);
     drawDockLabels(bar, st.callState);
   }
 

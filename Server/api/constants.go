@@ -79,6 +79,8 @@ const (
 	emojiUploadRateLimitPerMinute = 10
 
 	stickerUploadRateLimitPerMinute = 10
+
+	soundboardUploadRateLimitPerMinute = 10
 )
 
 const (
@@ -94,6 +96,7 @@ var bodyCapExemptPrefixes = []string{
 	"/api/v1/users/me/avatar",
 	"/api/v1/users/me/banner",
 	"/admin/api/discord-imports/upload",
+	"/api/v1/soundboard",
 }
 
 // The one upload route with an id mid-path (POST /api/v1/dms/{id}/icon), which a prefix cannot
@@ -152,6 +155,11 @@ const (
 	stickerMultipartMemoryLimit = 1 << 20
 
 	stickerPatchMaxBodySize = 4 << 10
+
+	// Soundboard clips share upload.max_size_mb (no small per-clip cap); keep 2 MiB in memory before spilling.
+	soundboardMultipartMemoryLimit = 2 << 20
+
+	soundboardPatchMaxBodySize = 4 << 10
 
 	// Avatars render at 40-64px; the room is for animated GIF/WebP, which the client uploads as-is.
 	maxAvatarFileBytes = 2 << 20

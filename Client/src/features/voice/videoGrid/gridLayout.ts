@@ -109,6 +109,7 @@ export function createGridLayout(st: GridState, api: GridApi) {
     if (gaveUp) syncTileNav();
     api.applySpeaking();
     api.applyUserAudioState();
+    api.applySoundboardPlaying();
     if (st.root === null) return;
     // A control the user is on keeps focus while its cell moves.
     keepFocus(allTiles(), () => {
