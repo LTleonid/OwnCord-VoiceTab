@@ -424,6 +424,7 @@ export function createGridCallBar(st: GridState, api: GridApi) {
 
   /** Take down the View bar and the control bar, for a rebuild. */
   function dropCallChrome(): void {
+    closeGridSoundboardPopover();
     viewMenu.closeViewMenu();
     st.viewBar?.remove();
     st.viewBar = null;
@@ -437,6 +438,7 @@ export function createGridCallBar(st: GridState, api: GridApi) {
   /** Show or take down the call view's View button and control bar. */
   function setCallView(on: boolean): void {
     if (!on) {
+      closeGridSoundboardPopover();
       closeCallPopout(false);
       viewMenu.closeViewMenu();
       dropDeckChrome(st);

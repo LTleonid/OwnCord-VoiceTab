@@ -10,7 +10,11 @@ import {
   soundboardMatches,
 } from "../../src/features/voice/SoundboardPicker";
 import { getRecentSoundboardIds } from "../../src/features/voice/soundboardRecent";
-import { soundboardBlockReason } from "../../src/features/voice/soundboardControl";
+import {
+  closeGridSoundboardPopover,
+  soundboardBlockReason,
+  toggleGridSoundboardPopover,
+} from "../../src/features/voice/soundboardControl";
 import { createVoiceWidget } from "../../src/features/voice/VoiceWidget";
 import {
   clearSoundboard,
@@ -186,6 +190,9 @@ describe("soundboardControl & VoiceWidget button gating", () => {
   });
 
   afterEach(() => {
+    closeGridSoundboardPopover();
+    document.documentElement.classList.remove("layout-deck");
+    vi.unstubAllGlobals();
     clearSoundboard();
     resetVoiceStore();
     soundboardStore.flush();
@@ -281,22 +288,24 @@ describe("soundboardControl & VoiceWidget button gating", () => {
     // Allowed even while localMuted === true!
     expect(btn().disabled).toBe(false);
 
-    // Clicking opens lazy picker popover.
+    // Clicking opens lazy floating picker popover on document.body (outside .voice-widget).
     setSoundboardSounds(CLIPS);
     soundboardStore.flush();
     btn().click();
     await vi.waitFor(() => {
-      expect(container.querySelector('[data-testid="soundboard-picker"]')).not.toBeNull();
+      expect(document.querySelector('[data-testid="soundboard-picker"]')).not.toBeNull();
     });
+    expect(container.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')?.parentElement).toBe(
+      document.body,
+    );
 
-    // Server mute disables and closes popover.
+    // Server mute disables and removes floating popover.
     voiceStore.setState((prev) => ({ ...prev, localServerMuted: true }));
     voiceStore.flush();
     expect(btn().disabled).toBe(true);
     expect(btn().title).toBe("You can't play soundboard clips while server muted");
-    expect(
-      container.querySelector('[data-testid="vw-soundboard-panel"]')?.classList.contains("visible"),
-    ).toBe(false);
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
 
     // Local deafen disables, closes an open popover, and undeafen re-enables.
     voiceStore.setState((prev) => ({ ...prev, localServerMuted: false }));
@@ -304,15 +313,13 @@ describe("soundboardControl & VoiceWidget button gating", () => {
     expect(btn().disabled).toBe(false);
     btn().click();
     expect(
-      container.querySelector('[data-testid="vw-soundboard-panel"]')?.classList.contains("visible"),
+      document.querySelector('[data-testid="vw-soundboard-panel"]')?.classList.contains("visible"),
     ).toBe(true);
     voiceStore.setState((prev) => ({ ...prev, localDeafened: true }));
     voiceStore.flush();
     expect(btn().disabled).toBe(true);
     expect(btn().title).toBe("You can't play soundboard clips while deafened");
-    expect(
-      container.querySelector('[data-testid="vw-soundboard-panel"]')?.classList.contains("visible"),
-    ).toBe(false);
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
     voiceStore.setState((prev) => ({ ...prev, localDeafened: false }));
     voiceStore.flush();
     expect(btn().disabled).toBe(false);
@@ -323,6 +330,168 @@ describe("soundboardControl & VoiceWidget button gating", () => {
     expect(btn().disabled).toBe(true);
     expect(btn().title).toBe("You don't have permission to speak in this channel");
 
+    widget.destroy?.();
+  });
+
+  it("mounts floating viewport-clamped popover in Classic layout and dismisses on outside click / Escape", async () => {
+    document.documentElement.classList.remove("layout-deck");
+    vi.stubGlobal("innerWidth", 1280);
+    vi.stubGlobal("innerHeight", 800);
+    uiStore.setState((prev) => ({ ...prev, connectionStatus: "connected" }));
+    voiceStore.setState((prev) => ({
+      ...prev,
+      currentChannelId: 10,
+      voiceStatus: "connected",
+      localMuted: false,
+      localDeafened: false,
+      localServerMuted: false,
+      localServerDeafened: false,
+      inAfkChannel: false,
+      speakDenied: false,
+    }));
+    voiceStore.flush();
+    setSoundboardSupported(true);
+    setSoundboardSounds(CLIPS);
+    soundboardStore.flush();
+
+    const widget = createVoiceWidget({
+      onCameraToggle: vi.fn(),
+      onScreenshareToggle: vi.fn(),
+      onDisconnect: vi.fn(),
+    });
+    widget.mount(container);
+
+    const btn = container.querySelector<HTMLButtonElement>('[data-testid="vw-soundboard-btn"]')!;
+    btn.getBoundingClientRect = () =>
+      ({ left: 16, width: 32, top: 720, right: 48, bottom: 752, height: 32 }) as DOMRect;
+
+    btn.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-testid="soundboard-picker"]')).not.toBeNull();
+    });
+    const panel = document.querySelector<HTMLElement>('[data-testid="vw-soundboard-panel"]')!;
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel.classList.contains("vw-pop")).toBe(true);
+    expect(container.querySelector(".voice-widget")?.contains(panel)).toBe(false);
+    expect(Number.parseFloat(panel.style.left)).toBeGreaterThanOrEqual(8);
+    expect(panel.style.left).toBe("8px");
+
+    // Outside click dismisses.
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
+
+    // Reopen and dismiss with Escape.
+    btn.focus();
+    btn.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).not.toBeNull();
+    });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
+
+    widget.destroy?.();
+  });
+
+  it("clamps VoiceWidget soundboard popover inside right viewport edge under Command Deck", async () => {
+    document.documentElement.classList.add("layout-deck");
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 1080);
+
+    uiStore.setState((prev) => ({ ...prev, connectionStatus: "connected" }));
+    voiceStore.setState((prev) => ({
+      ...prev,
+      currentChannelId: 10,
+      voiceStatus: "connected",
+      localMuted: false,
+      localDeafened: false,
+      localServerMuted: false,
+      localServerDeafened: false,
+      inAfkChannel: false,
+      speakDenied: false,
+    }));
+    voiceStore.flush();
+    setSoundboardSupported(true);
+    setSoundboardSounds(CLIPS);
+    soundboardStore.flush();
+
+    const statusBar = document.createElement("div");
+    statusBar.className = "deck-status-bar";
+    statusBar.getBoundingClientRect = () =>
+      ({ left: 0, width: 1920, top: 1034, right: 1920, bottom: 1080, height: 46 }) as DOMRect;
+    container.appendChild(statusBar);
+
+    const widget = createVoiceWidget({
+      onCameraToggle: vi.fn(),
+      onScreenshareToggle: vi.fn(),
+      onDisconnect: vi.fn(),
+    });
+    widget.mount(statusBar);
+
+    const btn = statusBar.querySelector<HTMLButtonElement>('[data-testid="vw-soundboard-btn"]')!;
+    btn.getBoundingClientRect = () =>
+      ({ left: 1844, width: 32, top: 1041, right: 1876, bottom: 1073, height: 32 }) as DOMRect;
+
+    btn.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-testid="soundboard-picker"]')).not.toBeNull();
+    });
+    const panel = document.querySelector<HTMLElement>('[data-testid="vw-soundboard-panel"]')!;
+    expect(panel.style.left).toBe("1592px");
+    expect(panel.style.bottom).toBe("56px");
+
+    widget.destroy?.();
+  });
+
+  it("keeps only one Soundboard popover open between VoiceWidget and VideoGrid call bar", async () => {
+    uiStore.setState((prev) => ({ ...prev, connectionStatus: "connected" }));
+    voiceStore.setState((prev) => ({
+      ...prev,
+      currentChannelId: 10,
+      voiceStatus: "connected",
+      localMuted: false,
+      localDeafened: false,
+      localServerMuted: false,
+      localServerDeafened: false,
+      inAfkChannel: false,
+      speakDenied: false,
+    }));
+    voiceStore.flush();
+    setSoundboardSupported(true);
+    setSoundboardSounds(CLIPS);
+    soundboardStore.flush();
+
+    const widget = createVoiceWidget({
+      onCameraToggle: vi.fn(),
+      onScreenshareToggle: vi.fn(),
+      onDisconnect: vi.fn(),
+    });
+    widget.mount(container);
+
+    const vwBtn = container.querySelector<HTMLButtonElement>('[data-testid="vw-soundboard-btn"]')!;
+    vwBtn.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).not.toBeNull();
+    });
+
+    const gridBtn = document.createElement("button");
+    gridBtn.type = "button";
+    gridBtn.dataset["callControl"] = "soundboard";
+    container.appendChild(gridBtn);
+    const gridCtrl = new AbortController();
+
+    toggleGridSoundboardPopover({
+      anchor: gridBtn,
+      container,
+      signal: gridCtrl.signal,
+    });
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).toBeNull();
+    expect(container.querySelector('[data-testid="grid-soundboard-popover"]')).not.toBeNull();
+
+    vwBtn.click();
+    expect(container.querySelector('[data-testid="grid-soundboard-popover"]')).toBeNull();
+    expect(document.querySelector('[data-testid="vw-soundboard-panel"]')).not.toBeNull();
+
+    gridCtrl.abort();
     widget.destroy?.();
   });
 });

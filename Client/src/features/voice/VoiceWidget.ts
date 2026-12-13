@@ -373,7 +373,10 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
       "vw-share-btn",
     );
     musicBtn = createMusicButton(disposable.signal);
-    soundboardHost = createVoiceWidgetSoundboard({ signal: disposable.signal, base: statusBarTop });
+    soundboardHost = createVoiceWidgetSoundboard({
+      signal: disposable.signal,
+      base: () => root?.closest(".deck-status-bar") ?? null,
+    });
     disconnectBtn = createControlButton(
       t("widget.control.disconnect"),
       "phone",
@@ -433,7 +436,6 @@ export function createVoiceWidget(options: VoiceWidgetOptions): MountableCompone
       listeningBar.el,
       header,
       statsPane.el,
-      ...(soundboardHost === null ? [] : [soundboardHost.panel]),
       modStatusEl,
       listenOnly.grantBtn,
       listenOnly.noticeEl,
